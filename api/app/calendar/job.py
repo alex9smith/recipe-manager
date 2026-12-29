@@ -1,0 +1,57 @@
+"""Copies the next week of the plan to Google Calendar. Run on a schedule with python -m app.calendar.job."""
+
+import asyncio
+import logging
+import sys
+import time
+
+from app.calendar.service import CalendarService, build_events
+from app.clock import today
+from app.config import get_settings
+from app.db import build_engine, build_sessionmaker
+from app.logging import configure_logging
+from app.plan.schemas import Plan
+from app.plan.service import get_plan
+
+logger = logging.getLogger("app.calendar.job")
+
+# The server's log collector can miss a container that exits within about 5 seconds.
+SECONDS_BEFORE_EXIT = 10
+
+
+async def load_plan(database_url: str) -> Plan:
+    engine = build_engine(database_url)
+    try:
+        async with build_sessionmaker(engine)() as session:
+            return await get_plan(session)
+    finally:
+        await engine.dispose()
+
+
+def run() -> None:
+    settings = get_settings()
+    if not settings.google_credentials_b64 or not settings.google_calendar_id:
+        raise ValueError("Set GOOGLE_CREDENTIALS_B64 and GOOGLE_CALENDAR_ID")
+
+    plan = asyncio.run(load_plan(settings.database_url))
+    if not plan:
+        logger.info("There is no plan, so the calendar was left alone")
+        return
+    events = build_events(settings.google_credentials_b64)
+    CalendarService(events, settings.google_calendar_id).update(plan, first_day=today())
+
+
+def main() -> int:
+    configure_logging()
+    try:
+        run()
+    except Exception:
+        logger.exception("The calendar update failed")
+        return 1
+    finally:
+        time.sleep(SECONDS_BEFORE_EXIT)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
