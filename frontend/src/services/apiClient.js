@@ -1,14 +1,11 @@
 import { getApiBaseUrl } from "../constants";
 
-// 5 minutes in milliseconds
-const EXPIRES_IN = 5 * 60 * 10000;
 const RECONNECT_AFTER = 5000;
 
 class ApiClient {
   constructor(baseUrl) {
     this.baseUrl = baseUrl;
     this.prefix = "/api/v1";
-    this.storage = window.sessionStorage;
   }
 
   async #getUrl(route) {

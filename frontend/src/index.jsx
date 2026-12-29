@@ -6,7 +6,6 @@ import "./index.css";
 
 import Home from "./components/Home/Home";
 import homeLoader from "./components/Home/loader";
-import reportWebVitals from "./reportWebVitals";
 import RecipeDetails from "./components/RecipeDetails/RecipeDetails";
 import recipeDetailsLoader from "./components/RecipeDetails/loader";
 import Plan from "./components/Plan/Plan";
@@ -58,8 +57,3 @@ root.render(
     </BaseStyles>
   </ThemeProvider>
 );
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();

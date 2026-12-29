@@ -52,7 +52,6 @@ ROUTES = [
     ("GET", "/api/v1/recipes/id"),
     ("DELETE", "/api/v1/recipes/id"),
     ("GET", "/api/v1/plan"),
-    ("POST", "/api/v1/plan"),
     ("PATCH", "/api/v1/plan"),
 ]
 

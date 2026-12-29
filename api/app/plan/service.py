@@ -28,25 +28,9 @@ async def get_plan(session: AsyncSession) -> Plan:
     return {row.day: PlannedDay(recipe=row.recipe, notes=row.notes) for row in rows}
 
 
-async def replace_plan(session: AsyncSession, plan: Plan, user: User) -> Plan:
-    """Makes the visible plan match the one given. Older days are kept as history, as clients never see them."""
-    await _lock(session)
-    visible = await session.scalars(select(PlanDay.day).where(PlanDay.day >= first_visible_day()))
-    await _apply(session, {**dict.fromkeys(visible), **plan}, user)
-    return plan
-
-
 async def change_days(session: AsyncSession, changes: PlanChanges, user: User) -> None:
-    await _lock(session)
-    await _apply(session, changes, user)
-
-
-async def _lock(session: AsyncSession) -> None:
-    """One save at a time, so that two at once can't mix their days together."""
+    # One save at a time, so that two at once can't mix their days together.
     await session.execute(select(func.pg_advisory_xact_lock(PLAN_LOCK)))
-
-
-async def _apply(session: AsyncSession, changes: PlanChanges, user: User) -> None:
     rows = await session.scalars(select(PlanDay).where(PlanDay.day.in_(changes)))
     existing = {row.day: row for row in rows}
 
