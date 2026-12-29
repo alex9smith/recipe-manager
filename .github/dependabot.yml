@@ -11,6 +11,10 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # A new Python version also needs a change to requires-python in api/pyproject.toml.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }

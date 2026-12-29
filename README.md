@@ -7,8 +7,6 @@ It's designed to run on a home server behind [Cloudflare Access](https://develop
 
 `docs/adr` explains why it's built this way.
 
-> The earlier AWS version is still in `backend/` and `infra/` until its data has moved.
-
 ## Development
 
 You need Docker, [uv](https://docs.astral.sh/uv/) and the Node version in `.nvmrc`.
