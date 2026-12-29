@@ -8,23 +8,12 @@ import DifficultyFilter from "../DifficultyFilter/DifficultyFilter";
 import LengthFilter from "../LengthFilter/LengthFilter";
 
 import {
-  bookNameMatches,
   categoryAllOrMatches,
   difficultyAllOrMatches,
-  ingredientsMatch,
   lengthAllOrMatches,
-  recipeNameMatches,
+  matchesSearch,
+  sortRecipes,
 } from "../../services/filter";
-
-function sortRecipes(a, b) {
-  if (a.name < b.name) {
-    return -1;
-  }
-  if (a.name > b.name) {
-    return 1;
-  }
-  return 0;
-}
 
 function FilterableRecipeList({ recipes }) {
   const [searchText, setSearchText] = useState("");
@@ -36,9 +25,7 @@ function FilterableRecipeList({ recipes }) {
     // If the recipe matches the search term in any way
     // AND the recipe matches all of the filters
     if (
-      (recipeNameMatches(recipe, searchText) ||
-        ingredientsMatch(recipe, searchText) ||
-        bookNameMatches(recipe, searchText)) &&
+      matchesSearch(recipe, searchText) &&
       categoryAllOrMatches(recipe, selectedCategory) &&
       difficultyAllOrMatches(recipe, selectedDifficulty) &&
       lengthAllOrMatches(recipe, selectedLength)
