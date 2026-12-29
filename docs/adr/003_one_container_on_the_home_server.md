@@ -22,7 +22,7 @@ Cloudflare Access sits in front of the application and only lets in the househol
 It signs a token for each request, which the application checks to find out who the user is.
 Recipes and planned days record who created and last changed them.
 
-The frontend still has its own Google sign in for now, which doesn't affect who the backend thinks the user is.
+There is no other login. Logging out uses the page that Access adds to the address, `/cdn-cgi/access/logout`.
 
 ### Data
 

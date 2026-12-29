@@ -1,34 +1,7 @@
 import { Header, PageLayout } from "@primer/react";
 import { HomeIcon } from "@primer/octicons-react";
-import { useNavigate } from "react-router";
-import { googleLogout } from "@react-oauth/google";
-import { authenticationService } from "../../services/authentication";
-import { apiClient } from "../../services/apiClient";
-import { isProduction } from "../../constants";
 
 function TopNav() {
-  const navigate = useNavigate();
-  const logInOrOut = authenticationService.isAuthenticated() ? (
-    <Header.Item>
-      <Header.Link
-        as="div"
-        onClick={() => {
-          authenticationService.logout();
-          apiClient.clearCache();
-          if (isProduction()) {
-            googleLogout();
-          }
-          navigate("/login");
-        }}
-      >
-        Log out
-      </Header.Link>
-    </Header.Item>
-  ) : (
-    <Header.Item>
-      <Header.Link href="/login">Log in</Header.Link>
-    </Header.Item>
-  );
   return (
     <PageLayout.Header divider={"none"}>
       <Header>
@@ -47,7 +20,9 @@ function TopNav() {
         <Header.Item full>
           <Header.Link href="/recipes/new">Add recipe</Header.Link>
         </Header.Item>
-        {logInOrOut}
+        <Header.Item>
+          <Header.Link href="/cdn-cgi/access/logout">Log out</Header.Link>
+        </Header.Item>
       </Header>
     </PageLayout.Header>
   );

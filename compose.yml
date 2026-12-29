@@ -15,8 +15,6 @@ services:
       # The app won't start without these two, or DEV_USER_EMAIL in development.
       ACCESS_TEAM_DOMAIN: ${ACCESS_TEAM_DOMAIN:-}
       ACCESS_AUD: ${ACCESS_AUD:-}
-      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:-}
-      ALLOWED_USER_EMAILS: ${ALLOWED_USER_EMAILS:-}
     healthcheck:
       # The image has no wget or curl.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]

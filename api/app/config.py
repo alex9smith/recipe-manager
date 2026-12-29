@@ -17,10 +17,8 @@ class Settings(BaseSettings):
     # Comma separated. Only needed when the frontend is served from somewhere else, such as Vite's dev server.
     cors_origins: str = ""
 
-    # The built frontend, and the values that are filled into it at startup.
+    # The built frontend.
     frontend_dir: str | None = None
-    oauth_client_id: str = ""
-    allowed_user_emails: str = ""
 
     # Only used by the calendar job.
     google_credentials_b64: str | None = None

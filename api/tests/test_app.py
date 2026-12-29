@@ -44,8 +44,8 @@ async def test_cors_for_listed_origins(make_client):
 def frontend(tmp_path, make_client):
     (tmp_path / "assets").mkdir()
     (tmp_path / "index.html").write_text("<html>app</html>")
-    (tmp_path / "favicon.ico").write_bytes(b"\x00__OAUTH_CLIENT_ID__")
-    (tmp_path / "assets/app.js").write_text('a="__OAUTH_CLIENT_ID__";b="__ALLOWED_USER_EMAILS__"')
+    (tmp_path / "favicon.ico").write_bytes(b"\x00icon")
+    (tmp_path / "assets/app.js").write_text("app()")
 
     def make(**values):
         return make_client(frontend_dir=str(tmp_path), **values)
@@ -53,20 +53,15 @@ def frontend(tmp_path, make_client):
     return make
 
 
-async def test_frontend_settings_are_filled_in(frontend):
-    client = frontend(oauth_client_id="1-a.apps.example.com", allowed_user_emails="a@x.com, b+c@x.com")
+async def test_files_are_served_unchanged(frontend):
+    client = frontend()
     response = await client.get("/assets/app.js")
-    assert response.text == 'a="1-a.apps.example.com";b="a@x.com,b+c@x.com"'
+    assert response.text == "app()"
     assert "javascript" in response.headers["content-type"]
-    assert (await client.get("/favicon.ico")).content == b"\x00__OAUTH_CLIENT_ID__"
+    assert (await client.get("/favicon.ico")).content == b"\x00icon"
 
 
-async def test_frontend_refuses_values_that_could_run_as_code(frontend):
-    with pytest.raises(ValueError, match="aren't allowed"):
-        frontend(oauth_client_id='";alert(1)//')
-
-
-@pytest.mark.parametrize("path", ["/", "/index.html", "/recipes/123", "/plan", "/login"])
+@pytest.mark.parametrize("path", ["/", "/index.html", "/recipes/123", "/plan"])
 async def test_pages_get_the_frontend(frontend, path):
     response = await frontend().get(path)
     assert (response.status_code, response.text) == (200, "<html>app</html>")

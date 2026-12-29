@@ -20,7 +20,7 @@ docker compose -f compose.yml -f compose.dev.yml up --build
 
 Every request counts as `test@example.com`. Set `DEV_USER_EMAIL` to be someone else.
 
-The page at that address has the real Google sign in. For a test login and live reloading, keep the containers running, create `frontend/.env` from `frontend/.env.example` with `VITE_API_BASE_URL="http://localhost:8080"`, and run:
+For live reloading, keep the containers running, create `frontend/.env` from `frontend/.env.example` with `VITE_API_BASE_URL="http://localhost:8080"`, and run:
 
 ```bash
 cd frontend
@@ -57,8 +57,6 @@ The container applies migrations when it starts.
 | `DATA_DIR`               | The folder on the server that holds the database                                 |
 | `ACCESS_TEAM_DOMAIN`     | The Cloudflare Access team domain, such as `my-team.cloudflareaccess.com`         |
 | `ACCESS_AUD`             | The audience (AUD) tag of the Access application in front of this one            |
-| `OAUTH_CLIENT_ID`        | The client ID for the frontend's Google sign in                                  |
-| `ALLOWED_USER_EMAILS`    | Who the frontend's Google sign in lets in, separated by commas                   |
 | `GOOGLE_CREDENTIALS_B64` | The key of the service account that updates the calendar, from `base64 < key.json \| tr -d '\n'` |
 | `GOOGLE_CALENDAR_ID`     | The calendar to update. **Every event in it is replaced**, so don't share it with anything else |
 | `IMAGE_TAG`              | The image to run. Defaults to `main`                                             |
@@ -66,9 +64,8 @@ The container applies migrations when it starts.
 ### Google set up
 
 1. Create a Google Cloud project and enable the Calendar API. This application uses no paid resources in Google Cloud.
-2. Set up an OAuth consent screen and client, with the application's address as an allowed origin.
-3. Create a service account and save its JSON key for `GOOGLE_CREDENTIALS_B64`.
-4. Create a new Google Calendar, and share edit permissions with the service account's email.
+2. Create a service account and save its JSON key for `GOOGLE_CREDENTIALS_B64`.
+3. Create a new Google Calendar, and share edit permissions with the service account's email.
 
 ## Deployment
 
