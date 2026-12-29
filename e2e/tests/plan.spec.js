@@ -1,4 +1,4 @@
-import { test, expect, book } from "./fixtures.js";
+import { test, expect, book, drink, website } from "./fixtures.js";
 
 const now = new Date();
 const isoDay = (day) =>
@@ -7,7 +7,7 @@ const cell = (page, day) => page.locator(`.day[id="${day}"]`);
 
 async function addNote(page, day, text) {
   await cell(page, day).click();
-  await page.getByRole("dialog").getByRole("textbox").pressSequentially(text);
+  await page.getByRole("dialog").getByLabel("Notes").pressSequentially(text);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 }
@@ -87,4 +87,29 @@ test("opening the plan doesn't save anything", async ({ open }) => {
   await expect(cell(page, 1)).toBeVisible();
   await page.waitForTimeout(3000);
   expect(saves).toEqual([]);
+});
+
+test("plan a recipe on a phone", async ({ api, open }) => {
+  for (const recipe of [book, website, drink]) {
+    await api.addRecipe(recipe);
+  }
+  const page = await open("/plan", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const popup = page.getByRole("dialog");
+  const search = popup.getByLabel("Choose a recipe");
+  await cell(page, 16).tap();
+  await popup.getByLabel("Notes").fill("With bread");
+
+  await search.fill("nothing like this");
+  await expect(popup.getByText("No recipes found")).toBeVisible();
+  await search.fill("STEW");
+  await expect(popup.getByRole("button", { name: book.name })).toBeHidden();
+  await popup.getByRole("button", { name: website.name }).tap();
+  await expect(popup.getByRole("link", { name: "Recipe link" })).toBeVisible();
+  await expect(search).toHaveValue("");
+
+  await popup.getByRole("button", { name: "Close" }).last().tap();
+  await expect(cell(page, 16)).toContainText(website.name);
+  await expect.poll(async () => await api.plan()).toEqual({
+    [isoDay(16)]: { recipe: website, notes: "With bread" },
+  });
 });

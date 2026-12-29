@@ -17,6 +17,7 @@ function CategoryFilter({ selectedCategory, setSelectedCategory, sx }) {
       <Select.Option value="meat">Meat</Select.Option>
       <Select.Option value="side">Sides</Select.Option>
       <Select.Option value="dessert">Dessert</Select.Option>
+      <Select.Option value="drink">Drink</Select.Option>
     </Select>
   );
 }

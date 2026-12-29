@@ -98,6 +98,7 @@ function Day({ date, state, plan, setPlan, recipes }) {
           date={toIsoDate(date)}
           plan={plan}
           setPlan={setPlan}
+          recipes={recipes}
           togglePopup={togglePopup}
         />
       )}
