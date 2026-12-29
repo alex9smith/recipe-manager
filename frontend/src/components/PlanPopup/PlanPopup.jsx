@@ -11,10 +11,7 @@ function PlanPopup({ date, plan, setPlan, togglePopup }) {
   }
 
   function updateNotes(e) {
-    daysPlan.notes = e.target.value;
-    const newPlan = { ...plan };
-    newPlan[date] = daysPlan;
-    setPlan(newPlan);
+    setPlan({ ...plan, [date]: { ...daysPlan, notes: e.target.value } });
   }
 
   const hasPlan = date in plan;

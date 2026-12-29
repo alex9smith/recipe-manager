@@ -20,6 +20,7 @@ class PlannedDay(BaseModel):
 
 
 type Plan = dict[date, PlannedDay]
+type PlanChanges = dict[date, PlannedDay | None]
 
 
 class PlanResponse(BaseModel):

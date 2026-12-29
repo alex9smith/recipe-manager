@@ -34,4 +34,11 @@ The frontend still has its own Google sign in for now, which doesn't affect who 
 ### Structure
 
 Each feature has its own package, and only its `service.py` reads or writes its data.
-Anything that needs to happen when data changes, such as telling websocket clients, has one place to go.
+Anything that needs to happen when data changes has one place to go.
+
+### Live updates
+
+Open pages have a websocket, which sends the whole plan each time it changes. The plan is small, and this way a missed message can't leave a page out of date.
+Pages save only the days that changed, so two people can edit the plan at once. If they change the same day, the last save wins.
+
+The app tells its websockets about changes in memory, so it has to run as one process. Running more would need something shared, such as Postgres's `LISTEN` and `NOTIFY`.
