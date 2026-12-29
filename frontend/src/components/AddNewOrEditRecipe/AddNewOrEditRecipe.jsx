@@ -39,7 +39,9 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
         },
       };
 
-  const [sourceType, setSourceType] = useState("book");
+  const [sourceType, setSourceType] = useState(
+    initialValues.source.type || "book"
+  );
   const sourceFields =
     sourceType === "book" ? (
       <Box>
@@ -87,12 +89,14 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
 
   async function handleSubmit(event) {
     setIsSaving(true);
-    const recipe = {
+    const editedRecipe = {
+      // With an ID, the API replaces that recipe. Without one, it creates a new one.
+      id: recipe?.id,
       name: getElementValue("recipe-name"),
       category: getElementValue("recipe-category"),
       length: getElementValue("recipe-length"),
       difficulty: getElementValue("recipe-difficulty"),
-      tags: [],
+      tags: initialValues.tags,
       source: {
         type: getElementValue("recipe-source-type"),
         address: getElementValue("recipe-source-address"),
@@ -101,7 +105,7 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
       },
       ingredients: ingredients.map((ingredient) => ingredient.text),
     };
-    const response = await apiClient.saveRecipe(recipe);
+    const response = await apiClient.saveRecipe(editedRecipe);
     if (onSubmit) {
       onSubmit();
     }
@@ -126,6 +130,7 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
             <Select.Option value="meat">Meat</Select.Option>
             <Select.Option value="side">Sides</Select.Option>
             <Select.Option value="dessert">Dessert</Select.Option>
+            <Select.Option value="drink">Drink</Select.Option>
           </Select>
         </FormControl>
         <FormControl required={true} id="recipe-difficulty">
