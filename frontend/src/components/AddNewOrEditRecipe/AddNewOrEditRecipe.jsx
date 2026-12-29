@@ -90,7 +90,6 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
   async function handleSubmit(event) {
     setIsSaving(true);
     const editedRecipe = {
-      // With an ID, the API replaces that recipe. Without one, it creates a new one.
       id: recipe?.id,
       name: getElementValue("recipe-name"),
       category: getElementValue("recipe-category"),
