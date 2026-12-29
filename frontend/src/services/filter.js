@@ -2,14 +2,14 @@ export function recipeNameMatches(recipe, searchText) {
   return recipe.name.toLowerCase().indexOf(searchText.toLowerCase()) !== -1;
 }
 
-export function ingredientsMatch(recipe, searchText) {
+function ingredientsMatch(recipe, searchText) {
   return recipe.ingredients.some(
     (ingredient) =>
       ingredient.toLowerCase().indexOf(searchText.toLowerCase()) !== -1
   );
 }
 
-export function bookNameMatches(recipe, searchText) {
+function bookNameMatches(recipe, searchText) {
   if (recipe.source.type === "book") {
     return (
       recipe.source.title.toLowerCase().indexOf(searchText.toLowerCase()) !== -1
@@ -17,6 +17,24 @@ export function bookNameMatches(recipe, searchText) {
   } else {
     return false;
   }
+}
+
+export function matchesSearch(recipe, searchText) {
+  return (
+    recipeNameMatches(recipe, searchText) ||
+    ingredientsMatch(recipe, searchText) ||
+    bookNameMatches(recipe, searchText)
+  );
+}
+
+export function sortRecipes(a, b) {
+  if (a.name < b.name) {
+    return -1;
+  }
+  if (a.name > b.name) {
+    return 1;
+  }
+  return 0;
 }
 
 export function categoryAllOrMatches(recipe, selectedCategory) {

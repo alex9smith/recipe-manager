@@ -1,8 +1,9 @@
-import { Box, Dialog, Textarea } from "@primer/react";
+import { Box, Dialog, FormControl, Textarea } from "@primer/react";
 import Source from "../Source/Source";
 import Ingredients from "../Ingredients/Ingredients";
+import RecipePicker from "../RecipePicker/RecipePicker";
 
-function PlanPopup({ date, plan, setPlan, togglePopup }) {
+function PlanPopup({ date, plan, setPlan, recipes, togglePopup }) {
   function clearDay(e) {
     togglePopup();
     const newPlan = { ...plan };
@@ -12,6 +13,10 @@ function PlanPopup({ date, plan, setPlan, togglePopup }) {
 
   function updateNotes(e) {
     setPlan({ ...plan, [date]: { ...daysPlan, notes: e.target.value } });
+  }
+
+  function pickRecipe(recipe) {
+    setPlan({ ...plan, [date]: { ...daysPlan, recipe } });
   }
 
   const hasPlan = date in plan;
@@ -40,7 +45,11 @@ function PlanPopup({ date, plan, setPlan, togglePopup }) {
           <Ingredients recipe={daysPlan.recipe} />
         </Box>
       )}
-      <Textarea value={daysPlan.notes} onChange={updateNotes} />
+      <RecipePicker recipes={recipes} onPick={pickRecipe} />
+      <FormControl>
+        <FormControl.Label>Notes</FormControl.Label>
+        <Textarea block value={daysPlan.notes} onChange={updateNotes} />
+      </FormControl>
     </Dialog>
   );
 }
