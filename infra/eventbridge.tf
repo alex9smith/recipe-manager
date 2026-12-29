@@ -33,6 +33,9 @@ resource "aws_iam_role_policy" "recipe_manager_eventbridge_invoke_policy" {
 resource "aws_scheduler_schedule" "recipe_manager_calendar_update_schedule" {
   name = "recipe_manager_calendar_update_schedule"
 
+  # The home server updates the calendar now. If both did, they would undo each other's changes.
+  state = "DISABLED"
+
   flexible_time_window {
     mode = "OFF"
   }
