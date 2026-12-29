@@ -38,6 +38,14 @@ uv run pytest
 uv run ruff check . && uv run ruff format .
 ```
 
+The browser tests need Chrome, and use the app from the first command above. **They delete every recipe and planned day in it.**
+
+```bash
+cd e2e
+npm ci
+npm test
+```
+
 ### Changing the database
 
 Change the models, then create a migration and check what it does:

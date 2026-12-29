@@ -172,3 +172,7 @@ TODO.md
 
 # Service account credentials
 service-account-google-credentials.json
+
+# Browser tests
+/e2e/node_modules
+/e2e/test-results
