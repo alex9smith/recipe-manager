@@ -6,6 +6,7 @@ import {
   Box,
   Button,
   Dialog,
+  Flash,
   ButtonGroup,
   Spinner,
 } from "@primer/react";
@@ -24,12 +25,20 @@ function RecipeDetails() {
   const recipe = useLoaderData().recipe;
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteHasFailed, setDeleteHasFailed] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   async function deleteRecipe() {
     setIsDeleting(true);
-    await apiClient.deleteRecipe(recipe.id);
-    navigate("/");
+    setDeleteHasFailed(false);
+    try {
+      await apiClient.deleteRecipe(recipe.id);
+      navigate("/");
+    } catch (error) {
+      console.error(error);
+      setDeleteHasFailed(true);
+    }
+    setIsDeleting(false);
   }
 
   const displayRecipe = (
@@ -72,6 +81,11 @@ function RecipeDetails() {
             },
           ]}
         >
+          {deleteHasFailed && (
+            <Flash variant="danger" sx={{ mb: 2 }}>
+              The recipe wasn't deleted. Try again.
+            </Flash>
+          )}
           {isDeleting ? (
             <Spinner />
           ) : (

@@ -6,7 +6,7 @@ import {
   Select,
   TextInput,
   TextInputWithTokens,
-  Spinner,
+  Flash,
   ButtonGroup,
 } from "@primer/react";
 import { useState } from "react";
@@ -21,6 +21,7 @@ function getElementValue(id) {
 export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
   const navigate = useNavigate();
   const [isSaving, setIsSaving] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
 
   const initialValues = recipe
     ? recipe
@@ -89,6 +90,7 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
 
   async function handleSubmit(event) {
     setIsSaving(true);
+    setHasFailed(false);
     const editedRecipe = {
       id: recipe?.id,
       name: getElementValue("recipe-name"),
@@ -104,15 +106,20 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
       },
       ingredients: ingredients.map((ingredient) => ingredient.text),
     };
-    const response = await apiClient.saveRecipe(editedRecipe);
-    if (onSubmit) {
-      onSubmit();
+    try {
+      const response = await apiClient.saveRecipe(editedRecipe);
+      if (onSubmit) {
+        onSubmit();
+      }
+      navigate(`/recipes/${response.recipe.id}`, { replace: true });
+    } catch (error) {
+      console.error(error);
+      setHasFailed(true);
     }
-    navigate(`/recipes/${response.recipe.id}`, { replace: true });
     setIsSaving(false);
   }
 
-  const recipeForm = (
+  return (
     <Box>
       <Heading>{recipe ? "Edit recipe" : "Add a recipe"}</Heading>
       <Box as="form">
@@ -168,10 +175,20 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
             size="medium"
           />
         </FormControl>
+        {hasFailed && (
+          <Flash variant="danger" sx={{ my: 2 }}>
+            The recipe wasn't saved. Check that the details are right, then try
+            again.
+          </Flash>
+        )}
         <FormControl>
           <FormControl.Label>Save recipe</FormControl.Label>
           <ButtonGroup>
-            <Button variant="primary" onClick={handleSubmit}>
+            <Button
+              variant="primary"
+              loading={isSaving}
+              onClick={handleSubmit}
+            >
               Save
             </Button>
             {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
@@ -180,6 +197,4 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
       </Box>
     </Box>
   );
-
-  return isSaving ? <Spinner size="large" /> : recipeForm;
 }

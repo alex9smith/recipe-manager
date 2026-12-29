@@ -54,6 +54,44 @@ test("change a recipe from a website to a book", async ({ api, open }) => {
   expect((await api.recipe("website")).source).toEqual({ type: "book", title: "Another", page: "9" });
 });
 
+test("a failed save says so and keeps what was typed", async ({ api, open }) => {
+  await api.addRecipe(book);
+  const page = await open("/recipes/book");
+  const warning = page.getByText("The recipe wasn't saved");
+  await page.getByRole("button", { name: "Edit recipe" }).click();
+  await page.locator("#recipe-name").fill("Typed");
+  await page.locator("#recipe-source-page").fill("not a number");
+  await page.getByLabel("Ingredients").fill("pepper");
+  await page.getByLabel("Ingredients").press("Enter");
+  await save(page);
+  await expect(warning).toBeVisible();
+  await expect(page.locator("#recipe-name")).toHaveValue("Typed");
+  expect(await api.recipes()).toEqual([book]);
+
+  await page.locator("#recipe-source-page").fill("8");
+  await save(page);
+  await expect(page.getByRole("heading", { name: "Typed" })).toBeVisible();
+  expect(await api.recipe("book")).toMatchObject({
+    name: "Typed",
+    ingredients: [...book.ingredients, "pepper"],
+    source: { page: "8" },
+  });
+});
+
+test("a failed delete says so and can be retried", async ({ api, open }) => {
+  await api.addRecipe(book);
+  const page = await open("/recipes/book");
+  const confirm = page.getByRole("dialog").getByRole("button", { name: "Delete recipe" });
+  await page.route("**/api/v1/recipes/book", (route) => route.abort());
+  await page.getByRole("button", { name: "Delete recipe" }).click();
+  await confirm.click();
+  await expect(page.getByText("The recipe wasn't deleted")).toBeVisible();
+  await page.unroute("**/api/v1/recipes/book");
+  await confirm.click();
+  await expect(page).toHaveURL("/");
+  expect(await api.recipes()).toEqual([]);
+});
+
 test("delete a recipe", async ({ api, open }) => {
   await api.addRecipe(book);
   const page = await open("/recipes/book");
