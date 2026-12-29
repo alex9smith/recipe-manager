@@ -37,10 +37,33 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
+  # Builds the image and starts it with Postgres, so that an update that breaks either one is caught before it's merged.
+  start:
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: ci
+      DATA_DIR: /unused
+      COMPOSE_FILE: compose.yml:compose.dev.yml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build
+      # Fails if a container stops or its healthcheck doesn't pass.
+      - run: docker compose up --detach --wait --wait-timeout 120
+      - name: Check the page, its script and the API
+        run: |
+          url=http://127.0.0.1:8080
+          script=$(curl -fsS "$url/recipes" | grep -oE '/assets/[^"]+\.js' | head -n 1)
+          curl -fsS "$url$script" | grep -q /api/v1
+          curl -fsS "$url/api/v1/recipes" | grep -qF '"count":0'
+      - if: failure()
+        run: docker compose logs
+
   # Komodo checks for a new image every 5 minutes, and deploys it.
   image:
     if: github.ref == 'refs/heads/main'
-    needs: test
+    needs: [test, start]
     runs-on: ubuntu-latest
     # Builds one at a time, normally in push order, so that an older build is unlikely to replace a newer :main image.
     concurrency:
