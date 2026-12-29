@@ -1,0 +1,16 @@
+# Only what the image needs, so that keys, .env files and Terraform state in this folder can't get in.
+*
+!api/pyproject.toml
+!api/uv.lock
+!api/alembic.ini
+!api/migrations
+!api/app
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/public
+!frontend/src
+**/__pycache__
+**/.DS_Store
+**/.env*
