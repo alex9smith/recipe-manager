@@ -47,6 +47,7 @@ function RecipePicker({ recipes, onPick }) {
           variant="invisible"
           alignContent="start"
           labelWrap
+          sx={{ textAlign: "left" }}
           onClick={() => pick(recipe)}
         >
           {recipe.name}
