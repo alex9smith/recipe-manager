@@ -1,13 +1,10 @@
-# The frontend. The image is public, so the settings are placeholders, which app/frontend.py fills in at startup.
 FROM node:24.24.0-slim AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 # With an empty API address, requests go to the address the page came from.
-ENV VITE_API_BASE_URL="" \
-    VITE_OAUTH_CLIENT_ID=__OAUTH_CLIENT_ID__ \
-    VITE_ALLOWED_USER_EMAILS=__ALLOWED_USER_EMAILS__
+ENV VITE_API_BASE_URL=""
 RUN npm run build
 
 FROM python:3.12.16-slim AS python
