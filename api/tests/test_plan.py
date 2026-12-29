@@ -33,31 +33,23 @@ async def test_save_then_read(client):
         "2026-06-15": {"recipe": RECIPE, "notes": ""},
         "2026-06-16": {"recipe": {}, "notes": "Leftovers"},
     }
-    response = await client.post(URL, json=plan)
+    response = await client.patch(URL, json=plan)
     assert (response.status_code, response.json()) == (200, {"plan": plan})
     assert (await client.get(URL)).json() == {"plan": plan}
 
 
 async def test_missing_values_become_empty(client):
     plan = {"2026-06-15": {"notes": "Out"}, "2026-06-16": {"recipe": None, "notes": None}}
-    await client.post(URL, json=plan)
+    await client.patch(URL, json=plan)
     assert (await client.get(URL)).json()["plan"] == {
         "2026-06-15": {"recipe": {}, "notes": "Out"},
         "2026-06-16": {"recipe": {}, "notes": ""},
     }
 
 
-async def test_saving_replaces_the_whole_plan(client):
-    await client.post(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "b"}})
-    await client.post(URL, json={"2026-06-16": {"notes": "c"}})
-    assert (await client.get(URL)).json()["plan"] == {"2026-06-16": {"recipe": {}, "notes": "c"}}
-    await client.post(URL, json={})
-    assert (await client.get(URL)).json() == {"plan": {}}
-
-
 async def test_plan_keeps_its_copy_of_a_changed_or_deleted_recipe(client):
     await client.post("/api/v1/recipes", json=RECIPE)
-    await client.post(URL, json={"2026-06-15": {"recipe": RECIPE, "notes": ""}})
+    await client.patch(URL, json={"2026-06-15": {"recipe": RECIPE, "notes": ""}})
     await client.post("/api/v1/recipes", json={**RECIPE, "name": "Changed"})
     await client.delete("/api/v1/recipes/id")
     assert (await client.get(URL)).json()["plan"]["2026-06-15"]["recipe"] == RECIPE
@@ -65,16 +57,15 @@ async def test_plan_keeps_its_copy_of_a_changed_or_deleted_recipe(client):
 
 async def test_days_over_60_days_old_are_hidden_but_kept(client, sessions):
     last_visible, hidden = TODAY - timedelta(days=60), TODAY - timedelta(days=61)
-    await client.post(URL, json={str(last_visible): {"notes": "seen"}, str(hidden): {"notes": "old"}})
+    await client.patch(URL, json={str(last_visible): {"notes": "seen"}, str(hidden): {"notes": "old"}})
     assert list((await client.get(URL)).json()["plan"]) == [str(last_visible)]
-    await client.post(URL, json={})
-    assert list(await stored(sessions)) == [hidden]
+    assert set(await stored(sessions)) == {last_visible, hidden}
 
 
 async def test_only_changed_days_are_marked_as_updated(make_client, sessions):
-    await make_client().post(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "b"}})
+    await make_client().patch(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "b"}})
     other = make_client(dev_user_email="other@example.com")
-    await other.post(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "changed"}})
+    await other.patch(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "changed"}})
     rows = await stored(sessions)
     assert rows[date(2026, 6, 15)].updated_by == USER
     assert rows[date(2026, 6, 16)].updated_by == "other@example.com"
@@ -82,7 +73,7 @@ async def test_only_changed_days_are_marked_as_updated(make_client, sessions):
 
 
 async def test_changing_days_leaves_the_others(client):
-    await client.post(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "b"}})
+    await client.patch(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "b"}})
     changes = {"2026-06-16": None, "2026-06-17": {"notes": "c"}, "2026-06-18": None}
     expected = {"2026-06-15": {"recipe": {}, "notes": "a"}, "2026-06-17": {"recipe": {}, "notes": "c"}}
     assert (await client.patch(URL, json=changes)).json() == {"plan": expected}
@@ -95,16 +86,16 @@ async def test_simultaneous_changes_are_all_kept(client):
     assert list((await client.get(URL)).json()["plan"]) == days
 
 
-async def test_simultaneous_saves_dont_mix(client):
-    plans = [{f"2026-06-{day}": {"recipe": {}, "notes": str(n)} for day in range(15, 20 + n)} for n in range(8)]
-    responses = await asyncio.gather(*(client.post(URL, json=plan) for plan in plans))
+async def test_simultaneous_changes_to_the_same_days_dont_mix(client):
+    plans = [{f"2026-06-{day}": {"recipe": {}, "notes": str(n)} for day in range(15, 25)} for n in range(8)]
+    responses = await asyncio.gather(*(client.patch(URL, json=plan) for plan in plans))
     assert {response.status_code for response in responses} == {200}
     assert (await client.get(URL)).json()["plan"] in plans
 
 
 @pytest.mark.parametrize("plan", [{"someday": {"notes": ""}}, {"2026-06-15": "Soup"}, []])
 async def test_bad_plan(client, plan):
-    assert (await client.post(URL, json=plan)).status_code == 422
+    assert (await client.patch(URL, json=plan)).status_code == 422
 
 
 def test_today_is_the_date_in_london(monkeypatch):

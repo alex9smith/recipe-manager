@@ -24,12 +24,12 @@ def test_everyone_gets_the_plan_and_each_change(open_app):
     with open_app() as client, client.websocket_connect(LIVE) as one, client.websocket_connect(LIVE) as two:
         for socket in (one, two):
             assert socket.receive_json() == {"plan": {}}
-        for method, body, expected in [
-            ("PATCH", {DAY: {"notes": "a"}}, {DAY: {"recipe": {}, "notes": "a"}}),
-            ("POST", {DAY: {"notes": "b"}}, {DAY: {"recipe": {}, "notes": "b"}}),
-            ("PATCH", {DAY: None}, {}),
+        for changes, expected in [
+            ({DAY: {"notes": "a"}}, {DAY: {"recipe": {}, "notes": "a"}}),
+            ({DAY: {"notes": "b"}}, {DAY: {"recipe": {}, "notes": "b"}}),
+            ({DAY: None}, {}),
         ]:
-            assert client.request(method, PLAN, json=body).status_code == 200
+            assert client.patch(PLAN, json=changes).status_code == 200
             for socket in (one, two):
                 assert socket.receive_json() == {"plan": expected}
 
