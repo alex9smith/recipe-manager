@@ -2,6 +2,7 @@ import { getApiBaseUrl } from "../constants";
 
 // 5 minutes in milliseconds
 const EXPIRES_IN = 5 * 60 * 10000;
+const RECONNECT_AFTER = 5000;
 
 class ApiClient {
   constructor(baseUrl) {
@@ -50,19 +51,64 @@ class ApiClient {
     return plan.plan;
   }
 
-  async savePlan(plan) {
+  // Takes only the days that changed. A day set to null is cleared.
+  async savePlanDays(days) {
     const response = await fetch(this.baseUrl + this.prefix + "/plan", {
-      method: "POST",
+      method: "PATCH",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(plan),
+      body: JSON.stringify(days),
     });
 
     if (!response.ok) {
       throw new Error(`Response status: ${response.status}`);
     }
+    return (await response.json()).plan;
+  }
+
+  // Calls onPlan with the whole plan now and after every change. Returns a function that stops it.
+  watchPlan(onPlan) {
+    const url = new URL(
+      this.prefix + "/plan/live",
+      this.baseUrl || window.location.href
+    );
+    url.protocol = url.protocol.replace("http", "ws");
+    let socket;
+    let retry;
+
+    function disconnect() {
+      clearTimeout(retry);
+      if (socket) {
+        socket.onmessage = null;
+        socket.onclose = null;
+        socket.close();
+      }
+    }
+
+    function connect() {
+      disconnect();
+      socket = new WebSocket(url);
+      socket.onmessage = (event) => onPlan(JSON.parse(event.data).plan);
+      socket.onclose = () => {
+        retry = setTimeout(connect, RECONNECT_AFTER);
+      };
+    }
+
+    // A device that has been asleep may not notice that its connection is dead.
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        connect();
+      }
+    }
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    connect();
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      disconnect();
+    };
   }
 
   async deleteRecipe(id) {

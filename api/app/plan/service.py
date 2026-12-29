@@ -3,13 +3,14 @@
 import logging
 from datetime import date, timedelta
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import User
 from app.clock import today
+from app.plan import live
 from app.plan.models import PlanDay
-from app.plan.schemas import Plan, PlannedDay
+from app.plan.schemas import Plan, PlanChanges, PlannedDay
 
 logger = logging.getLogger(__name__)
 
@@ -29,19 +30,34 @@ async def get_plan(session: AsyncSession) -> Plan:
 
 async def replace_plan(session: AsyncSession, plan: Plan, user: User) -> Plan:
     """Makes the visible plan match the one given. Older days are kept as history, as clients never see them."""
-    # One save at a time, so that two at once can't mix their days together.
+    await _lock(session)
+    visible = await session.scalars(select(PlanDay.day).where(PlanDay.day >= first_visible_day()))
+    await _apply(session, {**dict.fromkeys(visible), **plan}, user)
+    return plan
+
+
+async def change_days(session: AsyncSession, changes: PlanChanges, user: User) -> None:
+    await _lock(session)
+    await _apply(session, changes, user)
+
+
+async def _lock(session: AsyncSession) -> None:
+    """One save at a time, so that two at once can't mix their days together."""
     await session.execute(select(func.pg_advisory_xact_lock(PLAN_LOCK)))
-    rows = await session.scalars(select(PlanDay).where(or_(PlanDay.day >= first_visible_day(), PlanDay.day.in_(plan))))
+
+
+async def _apply(session: AsyncSession, changes: PlanChanges, user: User) -> None:
+    rows = await session.scalars(select(PlanDay).where(PlanDay.day.in_(changes)))
     existing = {row.day: row for row in rows}
 
     changed = []
-    for day, row in existing.items():
-        if day not in plan:
-            await session.delete(row)
-            changed.append(day)
-    for day, planned in plan.items():
+    for day, planned in changes.items():
         row = existing.get(day)
-        if row is None:
+        if planned is None:
+            if row is None:
+                continue
+            await session.delete(row)
+        elif row is None:
             session.add(
                 PlanDay(
                     day=day,
@@ -62,6 +78,6 @@ async def replace_plan(session: AsyncSession, plan: Plan, user: User) -> Plan:
 
     await session.commit()
     if changed:
+        live.announce_change()
         days = ", ".join(day.isoformat() for day in sorted(changed))
         logger.info("%s changed the plan for %s", user.email, days)
-    return plan

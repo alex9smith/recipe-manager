@@ -7,6 +7,7 @@ trusting the plain Cf-Access-Authenticated-User-Email header, which anything tha
 import logging
 from dataclasses import dataclass
 from typing import Annotated, Protocol
+from urllib.parse import urlsplit
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -96,3 +97,12 @@ async def current_user(connection: HTTPConnection) -> User:
 
 
 UserDep = Annotated[User, Depends(current_user)]
+
+
+async def check_origin(connection: HTTPConnection) -> None:
+    """For websockets. Browsers let any website open one with the user's cookies, so other sites are refused here."""
+    origin = connection.headers.get("Origin")
+    if origin is None or origin in connection.app.state.cors_origins:
+        return
+    if urlsplit(origin).netloc != connection.headers.get("Host"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed from another site")

@@ -1,26 +1,13 @@
-import { Box, PageLayout } from "@primer/react";
+import { Box, Flash, PageLayout } from "@primer/react";
 import { useLoaderData } from "react-router";
-import { useState, useEffect } from "react";
-import { apiClient } from "../../services/apiClient";
+import { useEditablePlan } from "../../services/plan";
 import TopNav from "../TopNav/TopNav";
 import FilterableRecipeList from "../FilterableRecipeList/FilterableRecipeList";
 import Calendar from "../Calendar/Calendar";
 
 function NewPlan() {
   const data = useLoaderData();
-  const [plan, setPlan] = useState(data.planned);
-
-  useEffect(() => {
-    function onTimeout() {
-      apiClient.savePlan(plan);
-    }
-
-    const timeoutId = setTimeout(onTimeout, 3000);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [plan]);
+  const { plan, setPlan, hasFailed } = useEditablePlan(data.planned);
 
   return (
     <PageLayout
@@ -31,6 +18,12 @@ function NewPlan() {
     >
       <TopNav />
       <PageLayout.Content width={"full"} padding={"normal"}>
+        {hasFailed && (
+          <Flash variant="danger" sx={{ mb: 2 }}>
+            Your last change isn't saved yet. Trying again. If this doesn't go
+            away, reload the page and make the change again.
+          </Flash>
+        )}
         <Calendar plan={plan} setPlan={setPlan} recipes={data.recipes} />
       </PageLayout.Content>
       <Box

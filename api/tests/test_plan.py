@@ -81,6 +81,20 @@ async def test_only_changed_days_are_marked_as_updated(make_client, sessions):
     assert rows[date(2026, 6, 16)].created_by == USER
 
 
+async def test_changing_days_leaves_the_others(client):
+    await client.post(URL, json={"2026-06-15": {"notes": "a"}, "2026-06-16": {"notes": "b"}})
+    changes = {"2026-06-16": None, "2026-06-17": {"notes": "c"}, "2026-06-18": None}
+    expected = {"2026-06-15": {"recipe": {}, "notes": "a"}, "2026-06-17": {"recipe": {}, "notes": "c"}}
+    assert (await client.patch(URL, json=changes)).json() == {"plan": expected}
+    assert (await client.get(URL)).json() == {"plan": expected}
+
+
+async def test_simultaneous_changes_are_all_kept(client):
+    days = [f"2026-06-{day}" for day in range(15, 25)]
+    await asyncio.gather(*(client.patch(URL, json={day: {"notes": day}}) for day in days))
+    assert list((await client.get(URL)).json()["plan"]) == days
+
+
 async def test_simultaneous_saves_dont_mix(client):
     plans = [{f"2026-06-{day}": {"recipe": {}, "notes": str(n)} for day in range(15, 20 + n)} for n in range(8)]
     responses = await asyncio.gather(*(client.post(URL, json=plan) for plan in plans))

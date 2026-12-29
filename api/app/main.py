@@ -45,13 +45,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.state.sessionmaker = build_sessionmaker(engine)
+    app.state.cors_origins = settings.cors_origin_list
     app.state.authenticator = build_authenticator(settings)
 
     if settings.cors_origin_list:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=settings.cors_origin_list,
-            allow_methods=["GET", "POST", "DELETE"],
+            allow_methods=["GET", "POST", "PATCH", "DELETE"],
             allow_headers=["Accept", "Content-Type", "X-Requested-With"],
         )
 
