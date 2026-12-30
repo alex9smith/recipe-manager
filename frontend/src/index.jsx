@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import "@fontsource-variable/figtree";
 import "./index.css";
 
@@ -12,38 +13,44 @@ import Plan from "./components/Plan/Plan";
 import planLoader from "./components/Plan/loader";
 import NotFound from "./components/NotFound/NotFound";
 import AddRecipe from "./components/AddRecipe/AddRecipe";
+import TopNav from "./components/TopNav/TopNav";
 import AllRecipes from "./components/AllRecipes/AllRecipes";
 import allRecipesLoader from "./components/AllRecipes/loader";
 
 const router = createBrowserRouter([
   {
-    path: "/",
-    element: <Home />,
-    loader: homeLoader,
-  },
-  {
-    path: "plan",
-    element: <Plan />,
-    loader: planLoader,
-  },
-  {
-    path: "recipes",
-    element: <AllRecipes />,
-    loader: allRecipesLoader,
-  },
-  {
-    path: "recipes/:recipeId",
-    element: <RecipeDetails />,
-    loader: recipeDetailsLoader,
-  },
-  {
-    path: "recipes/new",
-    element: <AddRecipe />,
-  },
-  {
-    path: "*",
-    element: <NotFound />,
-    status: 404,
+    HydrateFallback: TopNav,
+    children: [
+      {
+        path: "/",
+        element: <Home />,
+        loader: homeLoader,
+      },
+      {
+        path: "plan",
+        element: <Plan />,
+        loader: planLoader,
+      },
+      {
+        path: "recipes",
+        element: <AllRecipes />,
+        loader: allRecipesLoader,
+      },
+      {
+        path: "recipes/:recipeId",
+        element: <RecipeDetails />,
+        loader: recipeDetailsLoader,
+      },
+      {
+        path: "recipes/new",
+        element: <AddRecipe />,
+      },
+      {
+        path: "*",
+        element: <NotFound />,
+        status: 404,
+      },
+    ],
   },
 ]);
 

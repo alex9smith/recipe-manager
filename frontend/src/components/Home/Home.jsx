@@ -1,5 +1,4 @@
-import { useLoaderData } from "react-router";
-import { Link } from "react-router-dom";
+import { Link, useLoaderData } from "react-router";
 
 import { addDays, formatDate, toIsoDate } from "../../services/date";
 import { categoryClass, lengthLabel } from "../../services/labels";

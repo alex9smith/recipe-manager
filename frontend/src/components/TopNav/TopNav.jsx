@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router";
 import Icon from "../Icon/Icon";
 
 import "./TopNav.css";
