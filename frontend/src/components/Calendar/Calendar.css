@@ -1,52 +1,83 @@
 .calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.calendar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.calendar-header h1 {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+.calendar-views {
+  display: flex;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--control);
+}
+.calendar-views button {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.calendar-views button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.week > h2 {
+  margin: 0 4px 8px;
+  font-size: 17px;
+}
+.week > h2 span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.week-days {
   display: grid;
-  grid-template-columns: 1;
-  gap: 10px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.calendar-month {
+  gap: 6px;
+}
+.calendar-month .calendar-header {
+  margin-bottom: 10px;
 }
 
-/* note this is min width - I don't understand why it didn't 
-work like the rest with max-width */
-@media (min-width: 1150px) {
-  .calendar {
-    grid-template-columns: repeat(7, 105px);
+@media (max-width: 799px) {
+  .calendar-header h1 {
+    flex-basis: 100%;
+    font-size: 24px;
   }
-}
-
-@media (max-width: 1150px) {
-  .placeholder {
-    display: none;
+  .calendar-views {
+    flex: 1;
   }
-}
-
-@media (max-width: 1150px) {
-  .day-of-week {
-    display: none;
+  .calendar-views button {
+    flex: 1;
+    height: 36px;
+    padding: 0 8px;
   }
-}
-
-@media (max-width: 1150px) {
-  div.day {
-    width: 100%;
-    font-size: 20px;
-    border-radius: 5px;
-    padding-left: 10px;
+  .week-days {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
-}
-
-@media (max-width: 1150px) {
-  .day-of-month {
-    color: #57606a;
-  }
-}
-
-@media (min-width: 1150px) {
-  .day-name {
-    display: none;
-  }
-}
-
-@media (max-width: 1150px) {
-  .sidebar {
-    display: none;
+  .calendar-month {
+    gap: 8px;
   }
 }

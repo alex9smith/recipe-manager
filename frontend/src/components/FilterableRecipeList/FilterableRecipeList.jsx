@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Box, FormControl } from "@primer/react";
 
 import RecipeList from "../RecipeList/RecipeList";
 import SearchBar from "../SearchBar/SearchBar";
@@ -14,6 +13,8 @@ import {
   matchesSearch,
   sortRecipes,
 } from "../../services/filter";
+
+import "./FilterableRecipeList.css";
 
 function FilterableRecipeList({ recipes }) {
   const [searchText, setSearchText] = useState("");
@@ -38,37 +39,24 @@ function FilterableRecipeList({ recipes }) {
   const filteredRecipes = recipes.reduce(filterRecipes, []);
   filteredRecipes.sort(sortRecipes);
   return (
-    <Box>
-      <Box
-        as="form"
-        sx={{
-          pb: 1,
-          borderBottom: "solid",
-          borderBottomColor: "border.default",
-        }}
-      >
-        <FormControl>
-          <FormControl.Label visuallyHidden>Recipe filters</FormControl.Label>
-          <SearchBar
-            searchText={searchText}
-            onSearchTextChange={setSearchText}
-          />
-          <CategoryFilter
-            selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
-          />
-          <DifficultyFilter
-            selectedDifficulty={selectedDifficulty}
-            setSelectedDifficulty={setSelectedDifficulty}
-          />
-          <LengthFilter
-            selectedLength={selectedLength}
-            setSelectedLength={setSelectedLength}
-          />
-        </FormControl>
-      </Box>
+    <div className="recipe-browser">
+      <SearchBar searchText={searchText} onSearchTextChange={setSearchText} />
+      <div className="recipe-filters">
+        <CategoryFilter
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+        />
+        <DifficultyFilter
+          selectedDifficulty={selectedDifficulty}
+          setSelectedDifficulty={setSelectedDifficulty}
+        />
+        <LengthFilter
+          selectedLength={selectedLength}
+          setSelectedLength={setSelectedLength}
+        />
+      </div>
       <RecipeList recipes={filteredRecipes} />
-    </Box>
+    </div>
   );
 }
 

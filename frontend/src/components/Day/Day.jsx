@@ -1,108 +1,98 @@
 import { useState } from "react";
-import { Box } from "@primer/react";
-import { toIsoDate, dayNames, weekdaysBefore } from "../../services/date";
+import { formatDate, toIsoDate } from "../../services/date";
+import {
+  categoryClass,
+  categoryLabel,
+  lengthLabel,
+} from "../../services/labels";
+import Icon from "../Icon/Icon";
 import PlanPopup from "../PlanPopup/PlanPopup";
 
-const maxTitleLength = 30;
-
-const stateToColour = {
-  past: "canvas.subtle",
-  future: "canvas.default",
-  today: "success.subtle",
-};
-
-function findRecipe(recipes, id) {
-  return recipes.filter((recipe) => recipe.id === id)[0];
-}
+import "./Day.css";
 
 function onDragOver(e) {
   e.preventDefault();
   e.dataTransfer.effectAllowed = "copy";
 }
 
-function truncate(string) {
-  if (string.length < maxTitleLength) {
-    return string;
+function Meal({ recipe, notes }) {
+  if (!recipe?.name) {
+    return notes ? (
+      <span className="day-meal category">
+        <span className="day-name">{notes}</span>
+      </span>
+    ) : (
+      <span className="day-empty">
+        <Icon name="add" />
+        Add a meal
+      </span>
+    );
   }
-
-  return string.slice(0, maxTitleLength) + "...";
+  return (
+    <span className={`day-meal ${categoryClass(recipe.category)}`}>
+      <span className="day-name">{recipe.name}</span>
+      {notes && <span className="day-notes">{notes}</span>}
+      <span className="day-details">
+        <span>{categoryLabel(recipe.category)}</span>
+        <span>{lengthLabel(recipe.length)}</span>
+      </span>
+    </span>
+  );
 }
 
-function getDayTitle(daysPlan) {
-  if (daysPlan.recipe?.name) {
-    return truncate(daysPlan.recipe.name);
-  } else {
-    if (daysPlan.notes) {
-      return truncate(daysPlan.notes);
-    } else {
-      return "";
-    }
-  }
-}
-
-function Day({ date, state, plan, setPlan, recipes }) {
+function Day({
+  date,
+  isToday,
+  isOutside,
+  isCompact,
+  plan,
+  setPlan,
+  recipes,
+}) {
   const [popupOpen, setPopupOpen] = useState(false);
-  const hasPlan = toIsoDate(date) in plan;
   const isoDate = toIsoDate(date);
-  const daysPlan = hasPlan ? plan[toIsoDate(date)] : { recipe: {}, notes: "" };
-
-  function updatePlan(planned) {
-    const newPlan = { ...plan };
-    newPlan[isoDate] = planned;
-    setPlan(newPlan);
-  }
+  const daysPlan = plan[isoDate] ?? { recipe: {}, notes: "" };
 
   function onDrop(e) {
     e.preventDefault();
     const id = e.dataTransfer.getData("text/id");
-    updatePlan({ recipe: findRecipe(recipes, id), notes: "" });
+    const recipe = recipes.find((recipe) => recipe.id === id);
+    if (recipe) {
+      setPlan({ ...plan, [isoDate]: { recipe, notes: "" } });
+    }
   }
 
-  function togglePopup() {
-    setPopupOpen(!popupOpen);
-  }
+  const classes = ["day"];
+  if (isToday) classes.push("day-today");
+  if (isOutside) classes.push("day-outside");
+  if (isCompact) classes.push("day-compact");
 
   return (
-    <Box>
-      <Box
-        className={`day ${state}`}
-        key={date.getDate()}
-        id={date.getDate()}
+    <>
+      <button
+        type="button"
+        className={classes.join(" ")}
+        data-date={isoDate}
         onDrop={onDrop}
         onDragOver={onDragOver}
-        onClick={togglePopup}
-        sx={{
-          width: "100px",
-          height: "100px",
-          border: "solid",
-          borderColor: "border.default",
-          cursor: "pointer",
-          borderRadius: 1,
-          p: 1,
-          bg: stateToColour[state],
-          lineHeight: "normal",
-          fontSize: 1,
-        }}
+        onClick={() => setPopupOpen(true)}
       >
-        <span className="day-of-month">{date.getDate()}</span>
-        <Box
-          as="span"
-          className="day-name"
-          sx={{ fontSize: 2, color: "fg.subtle" }}
-        >{` ${dayNames[weekdaysBefore(date)]}`}</Box>
-        <br></br>
-        {getDayTitle(daysPlan)}
-      </Box>
+        <span className="day-date">
+          <span className="day-number">{date.getDate()}</span>
+          {isToday ? "Today" : formatDate(date, { weekday: "short" })}
+        </span>
+        <Meal {...daysPlan} />
+      </button>
       {popupOpen && (
         <PlanPopup
-          date={toIsoDate(date)}
+          date={date}
           plan={plan}
           setPlan={setPlan}
           recipes={recipes}
-          togglePopup={togglePopup}
+          onClose={() => setPopupOpen(false)}
         />
       )}
-    </Box>
+    </>
   );
 }
 

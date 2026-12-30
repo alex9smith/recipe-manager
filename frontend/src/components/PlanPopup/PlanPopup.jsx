@@ -1,55 +1,81 @@
-import { Box, Dialog, FormControl, Textarea } from "@primer/react";
-import Source from "../Source/Source";
-import Ingredients from "../Ingredients/Ingredients";
+import { formatDate, toIsoDate } from "../../services/date";
+import { categoryClass } from "../../services/labels";
+import Dialog from "../Dialog/Dialog";
 import RecipePicker from "../RecipePicker/RecipePicker";
+import Source from "../Source/Source";
 
-function PlanPopup({ date, plan, setPlan, recipes, togglePopup }) {
-  function clearDay(e) {
-    togglePopup();
+import "./PlanPopup.css";
+
+function PlanPopup({ date, plan, setPlan, recipes, onClose }) {
+  const isoDate = toIsoDate(date);
+  const daysPlan = plan[isoDate] ?? { recipe: {}, notes: "" };
+  const { recipe, notes } = daysPlan;
+
+  function clearDay() {
+    onClose();
     const newPlan = { ...plan };
-    delete newPlan[date];
+    delete newPlan[isoDate];
     setPlan(newPlan);
   }
 
   function updateNotes(e) {
-    setPlan({ ...plan, [date]: { ...daysPlan, notes: e.target.value } });
+    setPlan({ ...plan, [isoDate]: { ...daysPlan, notes: e.target.value } });
   }
 
-  function pickRecipe(recipe) {
-    setPlan({ ...plan, [date]: { ...daysPlan, recipe } });
+  function pickRecipe(picked) {
+    setPlan({ ...plan, [isoDate]: { ...daysPlan, recipe: picked } });
   }
-
-  const hasPlan = date in plan;
-  const daysPlan = hasPlan ? plan[date] : { recipe: {}, notes: "" };
 
   return (
     <Dialog
-      width="medium"
-      height="auto"
-      onClose={togglePopup}
-      title={date}
-      footerButtons={[
-        { buttonType: "danger", content: "Clear recipe", onClick: clearDay },
-        {
-          buttonType: "primary",
-          content: "Close",
-          onClick: togglePopup,
-        },
-      ]}
+      title={formatDate(date, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })}
+      onClose={onClose}
+      footer={
+        <>
+          <button
+            type="button"
+            className="button button-danger"
+            onClick={clearDay}
+          >
+            Clear day
+          </button>
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={onClose}
+          >
+            Done
+          </button>
+        </>
+      }
     >
-      <Box>{daysPlan.recipe?.name}</Box>
-      <br></br>
-      {daysPlan.recipe.source && (
-        <Box>
-          <Source source={daysPlan.recipe.source} />
-          <Ingredients recipe={daysPlan.recipe} />
-        </Box>
+      {recipe?.name && (
+        <div className={`planned ${categoryClass(recipe.category)}`}>
+          <h3>{recipe.name}</h3>
+          {recipe.source && <Source source={recipe.source} />}
+          {recipe.ingredients?.length > 0 && (
+            <ul>
+              {recipe.ingredients.map((ingredient, index) => (
+                <li key={index}>{ingredient}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       <RecipePicker recipes={recipes} onPick={pickRecipe} />
-      <FormControl>
-        <FormControl.Label>Notes</FormControl.Label>
-        <Textarea block value={daysPlan.notes} onChange={updateNotes} />
-      </FormControl>
+      <label className="field">
+        Notes
+        <textarea
+          className="input"
+          rows={3}
+          value={notes ?? ""}
+          onChange={updateNotes}
+        />
+      </label>
     </Dialog>
   );
 }

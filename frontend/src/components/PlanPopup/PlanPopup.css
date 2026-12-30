@@ -1,0 +1,18 @@
+.planned {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--category-bg);
+  color: var(--category-fg);
+  font-size: 14px;
+}
+.planned a {
+  color: inherit;
+}
+.planned h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.planned ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
