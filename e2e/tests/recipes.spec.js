@@ -107,3 +107,14 @@ test("a website recipe without an address says so", async ({ api, open }) => {
   await expect(page.getByText("no address saved")).toBeVisible();
   await expect(page.getByRole("link", { name: "Recipe link" })).toBeHidden();
 });
+
+test("remove an ingredient, and keep one that was typed but not added", async ({ api, open }) => {
+  await api.addRecipe(book);
+  const page = await open("/recipes/book");
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("button", { name: "Remove water" }).click();
+  await page.getByLabel("Ingredients").fill("pepper");
+  await save(page);
+  await expect(page.getByRole("heading", { name: book.name })).toBeVisible();
+  expect((await api.recipe("book")).ingredients).toEqual(["salt", "pepper"]);
+});

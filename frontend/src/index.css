@@ -54,12 +54,7 @@ body {
   background: var(--page);
   color: var(--ink);
   font-family: var(--font);
-}
-
-.app {
-  min-height: 100vh;
-  font-family: var(--font);
-  color: var(--ink);
+  line-height: 1.5;
 }
 
 button,
@@ -181,7 +176,8 @@ select.input {
   .page {
     padding: 14px 16px calc(96px + env(safe-area-inset-bottom));
   }
-  .button {
+  .button,
+  .input {
     min-height: 44px;
   }
   .button-icon {

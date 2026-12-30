@@ -1,6 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { ThemeProvider, BaseStyles } from "@primer/react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import "@fontsource-variable/figtree";
 import "./index.css";
@@ -50,11 +49,7 @@ const router = createBrowserRouter([
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
-  <ThemeProvider>
-    <BaseStyles className="app" fontFamily="var(--font)" color="var(--ink)">
-      <React.StrictMode>
-        <RouterProvider router={router} />
-      </React.StrictMode>
-    </BaseStyles>
-  </ThemeProvider>
+  <React.StrictMode>
+    <RouterProvider router={router} />
+  </React.StrictMode>
 );
