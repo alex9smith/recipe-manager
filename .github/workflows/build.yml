@@ -51,6 +51,8 @@ jobs:
       - run: docker compose build
       # Fails if a container stops or its healthcheck doesn't pass.
       - run: docker compose up --detach --wait --wait-timeout 120
+      # The image leaves out the descriptions of Google's other services.
+      - run: docker compose exec -T web python -c "from googleapiclient.discovery import build; build('calendar', 'v3', developerKey='unused')"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
