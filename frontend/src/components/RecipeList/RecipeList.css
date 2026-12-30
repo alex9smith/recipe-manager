@@ -14,18 +14,16 @@
 .recipe-item:hover {
   background: var(--inset);
 }
-.recipe-initial {
+.recipe-icon {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   background: var(--category-bg);
   color: var(--category-fg);
-  font-size: 14px;
-  font-weight: 700;
 }
 .recipe-item-text {
   min-width: 0;

@@ -5,6 +5,7 @@ import {
   categoryLabel,
   lengthLabel,
 } from "../../services/labels";
+import CategoryIcon from "../CategoryIcon/CategoryIcon";
 import Icon from "../Icon/Icon";
 import PlanPopup from "../PlanPopup/PlanPopup";
 
@@ -33,6 +34,7 @@ function Meal({ recipe, notes }) {
       <span className="day-name">{recipe.name}</span>
       {notes && <span className="day-notes">{notes}</span>}
       <span className="day-details">
+        <CategoryIcon category={recipe.category} className="day-icon" />
         <span>{categoryLabel(recipe.category)}</span>
         <span>{lengthLabel(recipe.length)}</span>
       </span>
