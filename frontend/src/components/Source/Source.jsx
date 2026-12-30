@@ -1,13 +1,13 @@
-import { Link } from "react-router-dom";
-
 function Source({ source }) {
   let content;
   switch (source.type) {
     case "website":
-      content = (
-        <Link to={source.address} target="_blank" rel="noopener noreferrer">
+      content = source.address ? (
+        <a href={source.address} target="_blank" rel="noopener noreferrer">
           Recipe link
-        </Link>
+        </a>
+      ) : (
+        "Website, no address saved"
       );
       break;
     case "book":

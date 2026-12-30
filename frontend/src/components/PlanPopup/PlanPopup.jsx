@@ -1,6 +1,7 @@
 import { formatDate, toIsoDate } from "../../services/date";
 import { categoryClass } from "../../services/labels";
 import Dialog from "../Dialog/Dialog";
+import Ingredients from "../Ingredients/Ingredients";
 import RecipePicker from "../RecipePicker/RecipePicker";
 import Source from "../Source/Source";
 
@@ -57,13 +58,7 @@ function PlanPopup({ date, plan, setPlan, recipes, onClose }) {
         <div className={`planned ${categoryClass(recipe.category)}`}>
           <h3>{recipe.name}</h3>
           {recipe.source && <Source source={recipe.source} />}
-          {recipe.ingredients?.length > 0 && (
-            <ul>
-              {recipe.ingredients.map((ingredient, index) => (
-                <li key={index}>{ingredient}</li>
-              ))}
-            </ul>
-          )}
+          {recipe.ingredients?.length > 0 && <Ingredients recipe={recipe} />}
         </div>
       )}
       <RecipePicker recipes={recipes} onPick={pickRecipe} />
