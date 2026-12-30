@@ -1,0 +1,47 @@
+.plan-days {
+  min-width: 0;
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+}
+.plan-days legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.plan-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.plan-day:hover,
+.plan-day:has(:checked) {
+  background: var(--inset);
+}
+.plan-day input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.plan-day-date {
+  flex: none;
+  width: 92px;
+  font-weight: 600;
+}
+.plan-day-meal {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

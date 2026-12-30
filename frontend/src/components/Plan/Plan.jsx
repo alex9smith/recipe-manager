@@ -3,6 +3,7 @@ import { useEditablePlan } from "../../services/plan";
 import TopNav from "../TopNav/TopNav";
 import FilterableRecipeList from "../FilterableRecipeList/FilterableRecipeList";
 import Calendar from "../Calendar/Calendar";
+import UnsavedNotice from "../UnsavedNotice/UnsavedNotice";
 
 import "./Plan.css";
 
@@ -15,12 +16,7 @@ function Plan() {
       <TopNav />
       <main className="page plan">
         <div className="panel plan-calendar">
-          {hasFailed && (
-            <div role="alert" className="notice-danger">
-              Your last change isn't saved yet. Trying again. If this doesn't
-              go away, reload the page and make the change again.
-            </div>
-          )}
+          {hasFailed && <UnsavedNotice />}
           <Calendar plan={plan} setPlan={setPlan} recipes={data.recipes} />
         </div>
         <section aria-label="Recipes" className="panel plan-recipes">

@@ -1,5 +1,10 @@
 import { test, expect, book, drink, website } from "./fixtures.js";
 
+const isoDay = (daysFromToday) => {
+  const now = new Date();
+  const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + daysFromToday);
+  return new Date(day).toISOString().split("T", 1)[0];
+};
 const save = (page) => page.getByRole("button", { name: "Save", exact: true }).click();
 
 test("add a recipe, then find it", async ({ api, open }) => {
@@ -120,18 +125,14 @@ test("remove an ingredient, and keep one that was typed but not added", async ({
 });
 
 test("recipes show when they were last had, and sort by it", async ({ api, open }) => {
-  const daysAgo = (days) => {
-    const now = new Date();
-    return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - days)).toISOString().split("T", 1)[0];
-  };
   for (const recipe of [book, website, drink]) {
     await api.addRecipe(recipe);
   }
   await api.changePlan({
-    [daysAgo(1)]: { recipe: book },
-    [daysAgo(23)]: { recipe: drink },
-    [daysAgo(30)]: { recipe: book },
-    [daysAgo(0)]: { recipe: website },
+    [isoDay(-1)]: { recipe: book },
+    [isoDay(-23)]: { recipe: drink },
+    [isoDay(-30)]: { recipe: book },
+    [isoDay(0)]: { recipe: website },
   });
   const page = await open("/recipes");
   const items = page.locator(".recipe-item");
@@ -144,4 +145,47 @@ test("recipes show when they were last had, and sort by it", async ({ api, open 
   await expect(items).toContainText([website.name, drink.name, book.name]);
   await items.nth(1).click();
   await expect(page.getByText("3 weeks ago")).toBeVisible();
+});
+
+test("add a recipe to the plan from its page", async ({ api, open }) => {
+  await api.addRecipe(book);
+  await api.changePlan({
+    [isoDay(2)]: { recipe: website, notes: "With bread" },
+    [isoDay(3)]: { recipe: drink },
+  });
+  const page = await open("/recipes/book");
+  const popup = page.getByRole("dialog");
+  const openPopup = () => page.getByRole("button", { name: "Add to plan" }).click();
+
+  await openPopup();
+  await expect(popup.getByRole("radio")).toHaveCount(14);
+  await expect(popup.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+  await popup.locator(`[value="${isoDay(1)}"]`).check();
+  await popup.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Added to");
+
+  await openPopup();
+  await expect(popup.getByText(website.name)).toBeVisible();
+  await popup.locator(`[value="${isoDay(2)}"]`).check();
+  await popup.getByRole("button", { name: "Replace meal" }).click();
+  await expect.poll(api.plan).toEqual({
+    [isoDay(1)]: { recipe: book, notes: "" },
+    [isoDay(2)]: { recipe: book, notes: "With bread" },
+    [isoDay(3)]: { recipe: drink, notes: "" },
+  });
+});
+
+test("the recipe page says so when adding to the plan fails", async ({ api, open }) => {
+  await api.addRecipe(book);
+  const page = await open("/recipes/book");
+  const warning = page.getByText("isn't saved yet");
+  await page.route("**/api/v1/plan", (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
+  await page.getByRole("button", { name: "Add to plan" }).click();
+  await page.getByRole("dialog").locator(`[value="${isoDay(0)}"]`).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
+  await expect(warning).toBeVisible();
+  await expect(page.getByText("Added to")).toBeHidden();
+  await page.unroute("**/api/v1/plan");
+  await expect(warning).toBeHidden();
+  expect((await api.plan())[isoDay(0)].recipe).toEqual(book);
 });
