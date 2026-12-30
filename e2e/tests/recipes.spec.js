@@ -34,7 +34,7 @@ for (const recipe of [book, website, drink]) {
   test(`editing the name of a ${recipe.id} changes nothing else`, async ({ api, open }) => {
     await api.addRecipe(recipe);
     const page = await open(`/recipes/${recipe.id}`);
-    await page.getByRole("button", { name: "Edit recipe" }).click();
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
     await page.locator("#recipe-name").fill("Edited");
     await save(page);
     await expect(page.getByRole("heading", { name: "Edited" })).toBeVisible();
@@ -45,7 +45,7 @@ for (const recipe of [book, website, drink]) {
 test("change a recipe from a website to a book", async ({ api, open }) => {
   await api.addRecipe(website);
   const page = await open("/recipes/website");
-  await page.getByRole("button", { name: "Edit recipe" }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.locator("#recipe-source-type").selectOption("book");
   await page.locator("#recipe-source-title").fill("Another");
   await page.locator("#recipe-source-page").fill("9");
@@ -58,7 +58,7 @@ test("a failed save says so and keeps what was typed", async ({ api, open }) => 
   await api.addRecipe(book);
   const page = await open("/recipes/book");
   const warning = page.getByText("The recipe wasn't saved");
-  await page.getByRole("button", { name: "Edit recipe" }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.locator("#recipe-name").fill("Typed");
   await page.locator("#recipe-source-page").fill("not a number");
   await page.getByLabel("Ingredients").fill("pepper");
@@ -83,7 +83,7 @@ test("a failed delete says so and can be retried", async ({ api, open }) => {
   const page = await open("/recipes/book");
   const confirm = page.getByRole("dialog").getByRole("button", { name: "Delete recipe" });
   await page.route("**/api/v1/recipes/book", (route) => route.abort());
-  await page.getByRole("button", { name: "Delete recipe" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   await confirm.click();
   await expect(page.getByText("The recipe wasn't deleted")).toBeVisible();
   await page.unroute("**/api/v1/recipes/book");
@@ -95,8 +95,15 @@ test("a failed delete says so and can be retried", async ({ api, open }) => {
 test("delete a recipe", async ({ api, open }) => {
   await api.addRecipe(book);
   const page = await open("/recipes/book");
-  await page.getByRole("button", { name: "Delete recipe" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete recipe" }).click();
   await expect(page).toHaveURL("/");
   expect(await api.recipes()).toEqual([]);
+});
+
+test("a website recipe without an address says so", async ({ api, open }) => {
+  await api.addRecipe({ ...website, source: { type: "website", address: null } });
+  const page = await open("/recipes/website");
+  await expect(page.getByText("no address saved")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Recipe link" })).toBeHidden();
 });

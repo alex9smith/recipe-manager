@@ -2,11 +2,16 @@ import { useLoaderData } from "react-router";
 import FilterableRecipeList from "../FilterableRecipeList/FilterableRecipeList";
 import FullWidthPage from "../FullWidthPage/FullWidthPage";
 
+import "./AllRecipes.css";
+
 function AllRecipes() {
   const data = useLoaderData();
   return (
     <FullWidthPage>
-      <FilterableRecipeList recipes={data.recipes} />
+      <div className="all-recipes">
+        <h1>Recipes</h1>
+        <FilterableRecipeList recipes={data.recipes} />
+      </div>
     </FullWidthPage>
   );
 }

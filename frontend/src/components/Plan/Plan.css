@@ -7,6 +7,9 @@
   flex: 1;
   min-width: 0;
 }
+.plan-calendar .notice-danger {
+  margin-bottom: 16px;
+}
 .plan-recipes {
   position: sticky;
   top: 16px;

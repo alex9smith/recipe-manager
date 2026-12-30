@@ -14,12 +14,22 @@ const lengths = {
   over_60: "Over 60 min",
 };
 
+const difficulties = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+};
+
 export function categoryLabel(category) {
   return categories[category] ?? category;
 }
 
 export function lengthLabel(length) {
   return lengths[length] ?? length;
+}
+
+export function difficultyLabel(difficulty) {
+  return difficulties[difficulty] ?? difficulty;
 }
 
 export function categoryClass(category) {
