@@ -20,7 +20,10 @@ function PlanPopup({ date, plan, setPlan, recipes, onClose }) {
   }
 
   function updateNotes(e) {
-    setPlan({ ...plan, [isoDate]: { ...daysPlan, notes: e.target.value } });
+    setPlan(
+      { ...plan, [isoDate]: { ...daysPlan, notes: e.target.value } },
+      { isTyping: true }
+    );
   }
 
   function pickRecipe(picked) {

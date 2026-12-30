@@ -141,3 +141,67 @@ test("move by a week or a month", async ({ api, open }) => {
   await expect(title).toHaveText("February 2027");
   await expect(days).toHaveCount(28);
 });
+
+for (const [name, leave] of [
+  ["following a link", (page) => page.getByRole("link", { name: book.name }).click()],
+  ["reloading", (page) => page.reload()],
+  ["closing the page", (page) => page.close({ runBeforeUnload: true })],
+]) {
+  test(`${name} straight after typing a note still saves it`, async ({ api, open }) => {
+    await api.addRecipe(book);
+    const page = await open("/plan");
+    await addNote(page, 1, "Last second");
+    await leave(page);
+    await expect.poll(async () => (await api.plan())[isoDay(1)]?.notes).toBe("Last second");
+  });
+}
+
+test("a note is saved once typing stops, and other changes straight away", async ({ api, open }) => {
+  const page = await open("about:blank");
+  const saves = [];
+  page.on("request", (request) => {
+    if (request.method() === "PATCH") {
+      saves.push(request.postDataJSON());
+    }
+  });
+  await page.clock.install();
+  await page.goto("/plan");
+  await expect(cell(page, 1)).toBeVisible();
+  await page.clock.pauseAt(Date.now() + 10_000);
+  await addNote(page, 1, "Soup");
+  await page.clock.runFor(900);
+  expect(saves).toEqual([]);
+  await page.clock.runFor(200);
+  await expect.poll(async () => (await api.plan())[isoDay(1)]?.notes).toBe("Soup");
+  expect(saves).toHaveLength(1);
+
+  await cell(page, 1).click();
+  await page.getByRole("button", { name: "Clear day" }).click();
+  await page.clock.runFor(10);
+  await expect.poll(() => saves).toHaveLength(2);
+  expect(saves[1]).toEqual({ [isoDay(1)]: null });
+});
+
+test("a change that couldn't be saved is retried after following a link", async ({ api, open }) => {
+  const page = await open("/plan");
+  await page.route("**/api/v1/plan", (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
+  await addNote(page, 1, "Offline");
+  await expect(page.getByText("isn't saved yet")).toBeVisible();
+  await page.getByRole("link", { name: "Recipes", exact: true }).click();
+  await expect(page).toHaveURL(/recipes$/);
+  await page.unroute("**/api/v1/plan");
+  await expect.poll(async () => (await api.plan())[isoDay(1)]?.notes).toBe("Offline");
+});
+
+test("leaving asks first when a change couldn't be saved", async ({ api, open }) => {
+  const page = await open("/plan");
+  await page.route("**/api/v1/plan", (route) => (route.request().method() === "PATCH" ? route.abort() : route.continue()));
+  await addNote(page, 1, "Offline");
+  await expect(page.getByText("isn't saved yet")).toBeVisible();
+  const asked = page.waitForEvent("dialog");
+  await page.close({ runBeforeUnload: true });
+  const dialog = await asked;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.dismiss();
+  await expect(page.getByText("isn't saved yet")).toBeVisible();
+});
