@@ -7,14 +7,14 @@ COPY frontend/ ./
 ENV VITE_API_BASE_URL=""
 RUN npm run build
 
-FROM python:3.12.16-slim AS python
-COPY --from=ghcr.io/astral-sh/uv:0.7.8 /uv /bin/uv
+FROM python:3.15.3-slim AS python
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 COPY api/pyproject.toml api/uv.lock ./
 RUN uv sync --locked --no-dev --no-cache
 
-FROM python:3.12.16-slim
+FROM python:3.15.3-slim
 WORKDIR /app
 RUN useradd --system --uid 10001 --no-create-home app
 COPY --from=python /app/.venv ./.venv
