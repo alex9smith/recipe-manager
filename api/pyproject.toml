@@ -2,10 +2,10 @@
 name = "recipe-manager"
 version = "0.1.0"
 description = "Recipe manager API and web server"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.15,<3.16"
 dependencies = [
     "alembic>=1.20.1",
-    "fastapi>=0.170.3",
+    "fastapi>=0.170.6",
     "google-api-python-client>=2.204.1",
     "google-auth>=2.63.7",
     "psycopg[binary]>=3.3.11",
@@ -33,7 +33,7 @@ asyncio_default_test_loop_scope = "session"
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py315"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC"]
