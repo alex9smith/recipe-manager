@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { apiClient } from "../../services/apiClient";
+import { useLoginExpired } from "../../services/login";
 import { categories, difficulties, lengths } from "../../services/labels";
 import Icon from "../Icon/Icon";
 
@@ -32,6 +33,7 @@ function SelectField({ name, label, options, ...props }) {
 
 export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
   const navigate = useNavigate();
+  const loginHasExpired = useLoginExpired();
   const [isSaving, setIsSaving] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const [sourceType, setSourceType] = useState(recipe?.source.type ?? "book");
@@ -192,8 +194,10 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
       </div>
       {hasFailed && (
         <div role="alert" className="notice-danger">
-          The recipe wasn't saved. Check that the details are right, then try
-          again.
+          The recipe wasn't saved.{" "}
+          {loginHasExpired
+            ? "Log in again, then save it."
+            : "Check that the details are right, then try again."}
         </div>
       )}
       <div className="form-actions">

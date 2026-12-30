@@ -1,0 +1,13 @@
+.login-notice {
+  margin: 0 28px 16px;
+}
+.login-notice a {
+  color: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 799px) {
+  .login-notice {
+    margin: 14px 16px 0;
+  }
+}

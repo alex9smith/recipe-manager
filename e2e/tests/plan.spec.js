@@ -188,7 +188,7 @@ test("a change that couldn't be saved is retried after following a link", async 
   await addNote(page, 1, "Offline");
   await expect(page.getByText("isn't saved yet")).toBeVisible();
   await page.getByRole("link", { name: "Recipes", exact: true }).click();
-  await expect(page).toHaveURL(/recipes$/);
+  await expect(page.getByRole("heading", { name: "Recipes" })).toBeVisible();
   await page.unroute("**/api/v1/plan");
   await expect.poll(async () => (await api.plan())[isoDay(1)]?.notes).toBe("Offline");
 });

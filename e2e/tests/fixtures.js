@@ -65,3 +65,25 @@ export const test = base.extend({
     expect(errors).toEqual([]);
   },
 });
+
+// Acts like Cloudflare Access once a login has expired. Opening any page logs in again.
+export async function expirableLogin(page) {
+  const login = { expired: false, pagesOpened: [] };
+  await page.context().route("**/*", async (route) => {
+    const request = route.request();
+    if (login.expired && request.isNavigationRequest()) {
+      login.pagesOpened.push(new URL(request.url()).pathname);
+      login.expired = false;
+    }
+    if (!login.expired || !request.url().includes("/api/")) {
+      return route.continue();
+    }
+    const isAjax = request.headers()["x-requested-with"] === "XMLHttpRequest";
+    // Without the header it redirects to a login page on another site, which the browser blocks.
+    return isAjax ? route.fulfill({ status: 401 }) : route.abort();
+  });
+  await page.context().routeWebSocket("**/api/v1/plan/live", (socket) => {
+    login.expired ? socket.close() : socket.connectToServer();
+  });
+  return login;
+}

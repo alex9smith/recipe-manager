@@ -74,6 +74,10 @@ async function save({ isLeaving = false } = {}) {
   notify(savedPlan);
 }
 
+export function hasUnsavedChanges() {
+  return !isEmpty(unsaved);
+}
+
 export function changePlanDays(changes, { isTyping = false } = {}) {
   unsaved = { ...unsaved, ...changes };
   notify();
