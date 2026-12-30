@@ -50,13 +50,16 @@ class ApiClient {
 
   // Takes only the days that changed. A day set to null is cleared.
   async savePlanDays(days) {
+    const body = JSON.stringify(days);
     const response = await fetch(this.baseUrl + this.prefix + "/plan", {
       method: "PATCH",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(days),
+      body,
+      // Lets the save finish after the page closes. Browsers refuse it for more than 64 KB.
+      keepalive: new Blob([body]).size < 60_000,
     });
 
     if (!response.ok) {
