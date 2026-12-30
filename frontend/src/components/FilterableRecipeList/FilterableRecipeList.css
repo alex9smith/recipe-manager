@@ -18,12 +18,12 @@
 }
 .recipe-filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr) minmax(0, 9fr);
   gap: 6px;
 }
 .recipe-filters .input {
   min-height: 36px;
-  padding: 0 6px;
+  padding: 0 20px 0 9px;
   font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
