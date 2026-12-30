@@ -1,4 +1,4 @@
-FROM node:24.24.0-slim AS frontend
+FROM node:26.15.1-slim AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
