@@ -10,15 +10,15 @@ URL = "/api/v1/recipes"
 async def test_empty_list(client):
     response = await client.get(URL)
     assert response.status_code == 200
-    assert response.json() == {"count": 0, "recipes": []}
+    assert response.json() == {"count": 0, "recipes": [], "last_had": {}}
 
 
 async def test_save_then_read(client):
     saved = await client.post(URL, json=RECIPE)
     assert saved.status_code == 200
     assert saved.json() == {"recipe": RECIPE}
-    assert (await client.get(f"{URL}/id")).json() == {"recipe": RECIPE}
-    assert (await client.get(URL)).json() == {"count": 1, "recipes": [RECIPE]}
+    assert (await client.get(f"{URL}/id")).json() == {"recipe": RECIPE, "last_had": None}
+    assert (await client.get(URL)).json() == {"count": 1, "recipes": [RECIPE], "last_had": {}}
 
 
 async def test_generates_an_id(client):
@@ -33,7 +33,7 @@ async def test_same_id_replaces(client, sessions):
     await client.post(URL, json=RECIPE)
     changed = {**RECIPE, "name": "Stew", "source": BOOK, "ingredients": []}
     assert (await client.post(URL, json=changed)).json() == {"recipe": changed}
-    assert (await client.get(URL)).json() == {"count": 1, "recipes": [changed]}
+    assert (await client.get(URL)).json() == {"count": 1, "recipes": [changed], "last_had": {}}
     async with sessions() as session:
         row = (await session.scalars(select(Recipe))).one()
     assert row.source_address is None

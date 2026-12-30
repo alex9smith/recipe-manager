@@ -6,6 +6,7 @@ import {
   difficultyLabel,
   lengthLabel,
 } from "../../services/labels";
+import { formatDate, timeSince } from "../../services/date";
 import FullWidthPage from "../FullWidthPage/FullWidthPage";
 import Dialog from "../Dialog/Dialog";
 import Ingredients from "../Ingredients/Ingredients";
@@ -18,7 +19,7 @@ import "./RecipeDetails.css";
 
 function RecipeDetails() {
   const navigate = useNavigate();
-  const recipe = useLoaderData().recipe;
+  const { recipe, last_had: lastHad } = useLoaderData();
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteHasFailed, setDeleteHasFailed] = useState(false);
@@ -98,6 +99,18 @@ function RecipeDetails() {
             <dt>Difficulty</dt>
             <dd>{difficultyLabel(recipe.difficulty)}</dd>
           </div>
+          {lastHad && (
+            <div>
+              <dt>Last had</dt>
+              <dd className="recipe-last-had">
+                {timeSince(lastHad)},{" "}
+                {formatDate(new Date(lastHad), {
+                  day: "numeric",
+                  month: "long",
+                })}
+              </dd>
+            </div>
+          )}
           {recipe.tags?.length > 0 && (
             <div>
               <dt>Tags</dt>

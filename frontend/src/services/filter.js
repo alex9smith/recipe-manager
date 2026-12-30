@@ -60,3 +60,15 @@ export function lengthAllOrMatches(recipe, selectedLength) {
 
   return recipe.length.toLowerCase() === selectedLength.toLowerCase();
 }
+
+// Recipes with no record of being had come first.
+export function sortByLastHad(lastHad) {
+  return (a, b) => {
+    const dayA = lastHad[a.id] ?? "";
+    const dayB = lastHad[b.id] ?? "";
+    if (dayA === dayB) {
+      return sortRecipes(a, b);
+    }
+    return dayA < dayB ? -1 : 1;
+  };
+}

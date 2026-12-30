@@ -106,3 +106,20 @@ def test_today_is_the_date_in_london(monkeypatch):
 
     monkeypatch.setattr(clock, "datetime", LateEvening)
     assert clock.today() == date(2026, 6, 15)
+
+
+async def test_last_had_is_the_latest_day_before_today(client):
+    other = {**RECIPE, "id": "other"}
+    for recipe in [RECIPE, other]:
+        await client.post("/api/v1/recipes", json=recipe)
+    plan = {
+        "2026-01-05": {"recipe": RECIPE},
+        "2026-05-25": {"recipe": RECIPE},
+        "2026-06-14": {"notes": "Leftovers"},
+        "2026-06-15": {"recipe": RECIPE},
+        "2026-06-16": {"recipe": other},
+    }
+    await client.patch(URL, json=plan)
+    assert (await client.get("/api/v1/recipes")).json()["last_had"] == {"id": "2026-05-25"}
+    assert (await client.get("/api/v1/recipes/id")).json()["last_had"] == "2026-05-25"
+    assert (await client.get("/api/v1/recipes/other")).json()["last_had"] is None

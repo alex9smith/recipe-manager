@@ -118,3 +118,30 @@ test("remove an ingredient, and keep one that was typed but not added", async ({
   await expect(page.getByRole("heading", { name: book.name })).toBeVisible();
   expect((await api.recipe("book")).ingredients).toEqual(["salt", "pepper"]);
 });
+
+test("recipes show when they were last had, and sort by it", async ({ api, open }) => {
+  const daysAgo = (days) => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - days)).toISOString().split("T", 1)[0];
+  };
+  for (const recipe of [book, website, drink]) {
+    await api.addRecipe(recipe);
+  }
+  await api.changePlan({
+    [daysAgo(1)]: { recipe: book },
+    [daysAgo(23)]: { recipe: drink },
+    [daysAgo(30)]: { recipe: book },
+    [daysAgo(0)]: { recipe: website },
+  });
+  const page = await open("/recipes");
+  const items = page.locator(".recipe-item");
+  await expect(items).toContainText([book.name, drink.name, website.name]);
+  await expect(items.nth(0)).toContainText("Last had yesterday");
+  await expect(items.nth(1)).toContainText("Last had 3 weeks ago");
+  await expect(items.nth(2)).not.toContainText("Last had");
+
+  await page.getByLabel("Sort").selectOption("Longest since last had");
+  await expect(items).toContainText([website.name, drink.name, book.name]);
+  await items.nth(1).click();
+  await expect(page.getByText("3 weeks ago")).toBeVisible();
+});

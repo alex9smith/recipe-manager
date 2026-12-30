@@ -74,6 +74,9 @@
   font-size: 16px;
   font-weight: 600;
 }
+.recipe-last-had::first-letter {
+  text-transform: uppercase;
+}
 .recipe-delete-text {
   margin: 0;
 }

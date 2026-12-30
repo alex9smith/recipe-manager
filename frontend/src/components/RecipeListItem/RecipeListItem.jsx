@@ -4,9 +4,10 @@ import {
   categoryLabel,
   lengthLabel,
 } from "../../services/labels";
+import { timeSince } from "../../services/date";
 import CategoryIcon from "../CategoryIcon/CategoryIcon";
 
-function RecipeListItem({ recipe }) {
+function RecipeListItem({ recipe, lastHad }) {
   function onDragStart(e) {
     e.dataTransfer.setData("text/id", recipe.id);
   }
@@ -29,6 +30,11 @@ function RecipeListItem({ recipe }) {
           {categoryLabel(recipe.category)},{" "}
           {lengthLabel(recipe.length).toLowerCase()}
         </span>
+        {lastHad && (
+          <span className="recipe-item-details">
+            Last had {timeSince(lastHad)}
+          </span>
+        )}
       </span>
     </Link>
   );

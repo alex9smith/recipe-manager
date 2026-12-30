@@ -10,7 +10,10 @@ function AllRecipes() {
     <FullWidthPage>
       <div className="all-recipes">
         <h1>Recipes</h1>
-        <FilterableRecipeList recipes={data.recipes} />
+        <FilterableRecipeList
+          recipes={data.recipes}
+          lastHad={data.last_had}
+        />
       </div>
     </FullWidthPage>
   );
