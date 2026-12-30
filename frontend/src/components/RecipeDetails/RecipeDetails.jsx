@@ -1,4 +1,4 @@
-import { useLoaderData, useNavigate } from "react-router";
+import { Link, useLoaderData, useNavigate } from "react-router";
 import { useState } from "react";
 import {
   categoryClass,
@@ -6,12 +6,15 @@ import {
   difficultyLabel,
   lengthLabel,
 } from "../../services/labels";
-import { formatDate, timeSince } from "../../services/date";
+import { formatDate, timeSince, toIsoDate } from "../../services/date";
+import { useEditablePlan } from "../../services/plan";
+import AddToPlan from "../AddToPlan/AddToPlan";
 import FullWidthPage from "../FullWidthPage/FullWidthPage";
 import Dialog from "../Dialog/Dialog";
 import Ingredients from "../Ingredients/Ingredients";
 import Source from "../Source/Source";
 import TopNav from "../TopNav/TopNav";
+import UnsavedNotice from "../UnsavedNotice/UnsavedNotice";
 import AddOrEditRecipe from "../AddNewOrEditRecipe/AddNewOrEditRecipe";
 import { apiClient } from "../../services/apiClient";
 
@@ -19,7 +22,10 @@ import "./RecipeDetails.css";
 
 function RecipeDetails() {
   const navigate = useNavigate();
-  const { recipe, last_had: lastHad } = useLoaderData();
+  const { recipe, last_had: lastHad, planned } = useLoaderData();
+  const { plan, setPlan, hasFailed } = useEditablePlan(planned);
+  const [showAddToPlan, setShowAddToPlan] = useState(false);
+  const [addedTo, setAddedTo] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteHasFailed, setDeleteHasFailed] = useState(false);
@@ -36,6 +42,16 @@ function RecipeDetails() {
       setDeleteHasFailed(true);
     }
     setIsDeleting(false);
+  }
+
+  function addToPlan(date) {
+    const isoDate = toIsoDate(date);
+    setPlan({
+      ...plan,
+      [isoDate]: { notes: plan[isoDate]?.notes ?? "", recipe },
+    });
+    setAddedTo(date);
+    setShowAddToPlan(false);
   }
 
   if (isEditing) {
@@ -62,6 +78,13 @@ function RecipeDetails() {
           <div className="recipe-actions">
             <button
               type="button"
+              className="button button-primary"
+              onClick={() => setShowAddToPlan(true)}
+            >
+              Add to plan
+            </button>
+            <button
+              type="button"
               className="button"
               onClick={() => setIsEditing(true)}
             >
@@ -76,6 +99,20 @@ function RecipeDetails() {
             </button>
           </div>
         </div>
+        <div role="status" className="recipe-added">
+          {addedTo && !hasFailed && (
+            <p>
+              Added to{" "}
+              {formatDate(addedTo, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+              . <Link to="/plan">See the plan</Link>
+            </p>
+          )}
+        </div>
+        {hasFailed && <UnsavedNotice />}
         <section className="panel recipe-ingredients">
           <h2>Ingredients</h2>
           {recipe.ingredients.length > 0 ? (
@@ -119,6 +156,14 @@ function RecipeDetails() {
           )}
         </dl>
       </main>
+      {showAddToPlan && (
+        <AddToPlan
+          recipe={recipe}
+          plan={plan}
+          onAdd={addToPlan}
+          onClose={() => setShowAddToPlan(false)}
+        />
+      )}
       {showDeletePopup && (
         <Dialog
           title="Delete this recipe?"

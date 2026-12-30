@@ -35,8 +35,25 @@
   display: flex;
   gap: 8px;
 }
-.recipe-actions .button {
+.recipe-actions .button:not(.button-primary) {
   background: var(--panel);
+}
+.recipe-added:empty {
+  display: none;
+}
+.recipe-added,
+.recipe .notice-danger {
+  grid-column: 1 / -1;
+}
+.recipe-added p {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+.recipe-added a {
+  color: var(--accent);
+  font-weight: 600;
 }
 .recipe .panel {
   padding: 24px 28px;
@@ -100,9 +117,11 @@
   .recipe .panel {
     padding: 20px;
   }
+  .recipe-ingredients {
+    order: 1;
+  }
   .recipe-facts {
     display: grid;
-    grid-row: 2;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
