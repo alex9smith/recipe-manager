@@ -1,3 +1,5 @@
+import { difficulties } from "../../services/labels";
+
 function DifficultyFilter({ selectedDifficulty, setSelectedDifficulty }) {
   return (
     <select
@@ -9,9 +11,11 @@ function DifficultyFilter({ selectedDifficulty, setSelectedDifficulty }) {
       aria-label="Difficulty"
     >
       <option value="all">Difficulty</option>
-      <option value="easy">Easy</option>
-      <option value="medium">Medium</option>
-      <option value="hard">Hard</option>
+      {Object.entries(difficulties).map(([value, text]) => (
+        <option key={value} value={value}>
+          {text}
+        </option>
+      ))}
     </select>
   );
 }

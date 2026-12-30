@@ -1,3 +1,5 @@
+import { lengths } from "../../services/labels";
+
 function LengthFilter({ selectedLength, setSelectedLength }) {
   return (
     <select
@@ -9,9 +11,11 @@ function LengthFilter({ selectedLength, setSelectedLength }) {
       aria-label="Length"
     >
       <option value="all">Length</option>
-      <option value="under_30">Under 30 minutes</option>
-      <option value="under_60">Under 60 minutes</option>
-      <option value="over_60">Over 60 minutes</option>
+      {Object.entries(lengths).map(([value, text]) => (
+        <option key={value} value={value}>
+          {text}
+        </option>
+      ))}
     </select>
   );
 }

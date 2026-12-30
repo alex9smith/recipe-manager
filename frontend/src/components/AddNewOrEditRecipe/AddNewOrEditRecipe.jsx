@@ -1,113 +1,81 @@
-import {
-  Box,
-  Button,
-  Heading,
-  FormControl,
-  Select,
-  TextInput,
-  TextInputWithTokens,
-  Flash,
-  ButtonGroup,
-} from "@primer/react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { apiClient } from "../../services/apiClient";
+import { categories, difficulties, lengths } from "../../services/labels";
+import Icon from "../Icon/Icon";
 
-function getElementValue(id) {
-  const element = document.getElementById(id);
-  return element ? element.value : null;
+import "./AddNewOrEditRecipe.css";
+
+function TextField({ name, label, ...props }) {
+  return (
+    <label className="field">
+      {label}
+      <input id={name} name={name} type="text" className="input" {...props} />
+    </label>
+  );
+}
+
+function SelectField({ name, label, options, ...props }) {
+  return (
+    <label className="field">
+      {label}
+      <select id={name} name={name} className="input" {...props}>
+        {Object.entries(options).map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
   const navigate = useNavigate();
   const [isSaving, setIsSaving] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
+  const [sourceType, setSourceType] = useState(recipe?.source.type ?? "book");
+  const [ingredients, setIngredients] = useState(recipe?.ingredients ?? []);
+  const [newIngredient, setNewIngredient] = useState("");
 
-  const initialValues = recipe
-    ? recipe
-    : {
-        name: "",
-        tags: [],
-        category: "",
-        difficulty: "",
-        length: "",
-        ingredients: [],
-        source: {
-          type: "",
-          address: "",
-          title: "",
-          page: "",
-        },
-      };
-
-  const [sourceType, setSourceType] = useState(
-    initialValues.source.type || "book"
-  );
-  const sourceFields =
-    sourceType === "book" ? (
-      <Box>
-        <FormControl required={true} id="recipe-source-title">
-          <FormControl.Label>Title</FormControl.Label>
-          <TextInput defaultValue={initialValues.source.title} />
-        </FormControl>
-        <FormControl required={true} id="recipe-source-page">
-          <FormControl.Label>Page number</FormControl.Label>
-          <TextInput defaultValue={initialValues.source.page} />
-        </FormControl>
-      </Box>
-    ) : (
-      <FormControl required={true} id="recipe-source-address">
-        <FormControl.Label>Website address</FormControl.Label>
-        <TextInput defaultValue={initialValues.source.address} />
-      </FormControl>
-    );
-
-  const [ingredients, setIngredients] = useState(
-    initialValues.ingredients.map((ingredient) => {
-      return {
-        id: ingredient,
-        text: ingredient,
-      };
-    })
-  );
-
-  function onIngredientRemove(ingredientId) {
-    setIngredients(
-      ingredients.filter((ingredient) => ingredient.id !== ingredientId)
-    );
+  function withNewIngredient() {
+    const ingredient = newIngredient.trim();
+    return ingredient ? [...ingredients, ingredient] : ingredients;
   }
 
-  function onIngredientAdd(event) {
-    if (event.key === "Enter" && event.target.value) {
-      const newIngredient = {
-        id: event.target.value,
-        text: event.target.value,
-      };
-      setIngredients([...ingredients, newIngredient]);
-      event.target.value = "";
+  function addIngredient() {
+    setIngredients(withNewIngredient());
+    setNewIngredient("");
+  }
+
+  function onIngredientKeyDown(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addIngredient();
     }
   }
 
-  async function handleSubmit(event) {
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const values = new FormData(e.currentTarget);
     setIsSaving(true);
     setHasFailed(false);
-    const editedRecipe = {
-      id: recipe?.id,
-      name: getElementValue("recipe-name"),
-      category: getElementValue("recipe-category"),
-      length: getElementValue("recipe-length"),
-      difficulty: getElementValue("recipe-difficulty"),
-      tags: initialValues.tags,
-      source: {
-        type: getElementValue("recipe-source-type"),
-        address: getElementValue("recipe-source-address"),
-        title: getElementValue("recipe-source-title"),
-        page: getElementValue("recipe-source-page"),
-      },
-      ingredients: ingredients.map((ingredient) => ingredient.text),
-    };
     try {
-      const response = await apiClient.saveRecipe(editedRecipe);
+      const response = await apiClient.saveRecipe({
+        id: recipe?.id,
+        name: values.get("recipe-name"),
+        category: values.get("recipe-category"),
+        length: values.get("recipe-length"),
+        difficulty: values.get("recipe-difficulty"),
+        tags: recipe?.tags ?? [],
+        source: {
+          type: values.get("recipe-source-type"),
+          address: values.get("recipe-source-address"),
+          title: values.get("recipe-source-title"),
+          page: values.get("recipe-source-page"),
+        },
+        ingredients: withNewIngredient(),
+      });
       if (onSubmit) {
         onSubmit();
       }
@@ -120,81 +88,128 @@ export default function AddOrEditRecipe({ recipe, onSubmit, onCancel }) {
   }
 
   return (
-    <Box>
-      <Heading>{recipe ? "Edit recipe" : "Add a recipe"}</Heading>
-      <Box as="form">
-        <FormControl required={true} id="recipe-name">
-          <FormControl.Label>Recipe name</FormControl.Label>
-          <TextInput defaultValue={initialValues.name} />
-        </FormControl>
-        <FormControl required={true} id="recipe-category">
-          <FormControl.Label>Category</FormControl.Label>
-          <Select defaultValue={initialValues.category}>
-            <Select.Option value="vegan">Vegan</Select.Option>
-            <Select.Option value="vegetarian">Vegetarian</Select.Option>
-            <Select.Option value="fish">Fish</Select.Option>
-            <Select.Option value="meat">Meat</Select.Option>
-            <Select.Option value="side">Sides</Select.Option>
-            <Select.Option value="dessert">Dessert</Select.Option>
-            <Select.Option value="drink">Drink</Select.Option>
-          </Select>
-        </FormControl>
-        <FormControl required={true} id="recipe-difficulty">
-          <FormControl.Label>Difficulty</FormControl.Label>
-          <Select defaultValue={initialValues.difficulty}>
-            <Select.Option value="easy">Easy</Select.Option>
-            <Select.Option value="medium">Medium</Select.Option>
-            <Select.Option value="hard">Hard</Select.Option>
-          </Select>
-        </FormControl>
-        <FormControl required={true} id="recipe-length">
-          <FormControl.Label>Length</FormControl.Label>
-          <Select defaultValue={initialValues.length}>
-            <Select.Option value="under_30">Under 30 minutes</Select.Option>
-            <Select.Option value="under_60">Under 60 minutes</Select.Option>
-            <Select.Option value="over_60">Over 60 minutes</Select.Option>
-          </Select>
-        </FormControl>
-        <FormControl required={true} id="recipe-source-type">
-          <FormControl.Label>Source</FormControl.Label>
-          <Select
-            onChange={(e) => setSourceType(e.target.value)}
-            defaultValue={initialValues.source.type}
-          >
-            <Select.Option value="book">Cookbook</Select.Option>
-            <Select.Option value="website">Website</Select.Option>
-          </Select>
-        </FormControl>
-        {sourceFields}
-        <FormControl>
-          <FormControl.Label>Ingredients</FormControl.Label>
-          <TextInputWithTokens
-            tokens={ingredients}
-            onTokenRemove={onIngredientRemove}
-            onKeyDown={onIngredientAdd}
-            size="medium"
+    <form className="recipe-form" onSubmit={handleSubmit}>
+      <h1>{recipe ? "Edit recipe" : "Add a recipe"}</h1>
+      <TextField
+        name="recipe-name"
+        label="Recipe name"
+        defaultValue={recipe?.name}
+        required
+      />
+      <div className="form-row">
+        <SelectField
+          name="recipe-category"
+          label="Category"
+          options={categories}
+          defaultValue={recipe?.category}
+        />
+        <SelectField
+          name="recipe-difficulty"
+          label="Difficulty"
+          options={difficulties}
+          defaultValue={recipe?.difficulty}
+        />
+        <SelectField
+          name="recipe-length"
+          label="Length"
+          options={lengths}
+          defaultValue={recipe?.length}
+        />
+      </div>
+      <div
+        className={`form-row ${sourceType === "book" ? "form-row-source" : "form-row-website"}`}
+      >
+        <SelectField
+          name="recipe-source-type"
+          label="Source"
+          options={{ book: "Cookbook", website: "Website" }}
+          value={sourceType}
+          onChange={(e) => setSourceType(e.target.value)}
+        />
+        {sourceType === "book" ? (
+          <>
+            <TextField
+              name="recipe-source-title"
+              label="Book title"
+              defaultValue={recipe?.source.title}
+              required
+            />
+            <TextField
+              name="recipe-source-page"
+              label="Page number"
+              inputMode="numeric"
+              defaultValue={recipe?.source.page}
+              required
+            />
+          </>
+        ) : (
+          <TextField
+            name="recipe-source-address"
+            label="Website address"
+            inputMode="url"
+            placeholder="https://"
+            defaultValue={recipe?.source.address}
           />
-        </FormControl>
-        {hasFailed && (
-          <Flash variant="danger" sx={{ my: 2 }}>
-            The recipe wasn't saved. Check that the details are right, then try
-            again.
-          </Flash>
         )}
-        <FormControl>
-          <FormControl.Label>Save recipe</FormControl.Label>
-          <ButtonGroup>
-            <Button
-              variant="primary"
-              loading={isSaving}
-              onClick={handleSubmit}
-            >
-              Save
-            </Button>
-            {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
-          </ButtonGroup>
-        </FormControl>
-      </Box>
-    </Box>
+      </div>
+      <div>
+        <div className="ingredient-entry">
+          <label className="field">
+            Ingredients
+            <input
+              type="text"
+              className="input"
+              placeholder="Type one, then press Enter"
+              enterKeyHint="enter"
+              value={newIngredient}
+              onChange={(e) => setNewIngredient(e.target.value)}
+              onKeyDown={onIngredientKeyDown}
+            />
+          </label>
+          <button type="button" className="button" onClick={addIngredient}>
+            Add
+          </button>
+        </div>
+        {ingredients.length > 0 && (
+          <ul className="ingredient-list">
+            {ingredients.map((ingredient, index) => (
+              <li key={index}>
+                <span>{ingredient}</span>
+                <button
+                  type="button"
+                  className="button button-icon"
+                  aria-label={`Remove ${ingredient}`}
+                  onClick={() =>
+                    setIngredients(ingredients.filter((_, i) => i !== index))
+                  }
+                >
+                  <Icon name="close" size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {hasFailed && (
+        <div role="alert" className="notice-danger">
+          The recipe wasn't saved. Check that the details are right, then try
+          again.
+        </div>
+      )}
+      <div className="form-actions">
+        {onCancel && (
+          <button type="button" className="button" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+        <button
+          type="submit"
+          className="button button-primary"
+          disabled={isSaving}
+        >
+          {isSaving ? "Saving…" : "Save"}
+        </button>
+      </div>
+    </form>
   );
 }

@@ -1,0 +1,72 @@
+.recipe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.recipe-form h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.form-row-source {
+  grid-template-columns: 1fr 2fr 1fr;
+}
+.form-row-website {
+  grid-template-columns: 1fr 3fr;
+}
+.ingredient-entry {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.ingredient-entry .field {
+  flex: 1;
+}
+.ingredient-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ingredient-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 4px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.ingredient-list span {
+  flex: 1;
+}
+.ingredient-list .button {
+  background: transparent;
+  color: var(--muted);
+}
+.ingredient-list .button:hover {
+  background: var(--control);
+}
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 799px) {
+  .form-row,
+  .form-row-source,
+  .form-row-website {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .form-actions .button {
+    flex: 1;
+  }
+}

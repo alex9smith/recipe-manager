@@ -1,3 +1,5 @@
+import { categories } from "../../services/labels";
+
 function CategoryFilter({ selectedCategory, setSelectedCategory }) {
   return (
     <select
@@ -9,13 +11,11 @@ function CategoryFilter({ selectedCategory, setSelectedCategory }) {
       aria-label="Category"
     >
       <option value="all">Category</option>
-      <option value="vegan">Vegan</option>
-      <option value="vegetarian">Vegetarian</option>
-      <option value="fish">Fish</option>
-      <option value="meat">Meat</option>
-      <option value="side">Sides</option>
-      <option value="dessert">Dessert</option>
-      <option value="drink">Drink</option>
+      {Object.entries(categories).map(([value, text]) => (
+        <option key={value} value={value}>
+          {text}
+        </option>
+      ))}
     </select>
   );
 }

@@ -1,4 +1,4 @@
-const categories = {
+export const categories = {
   vegan: "Vegan",
   vegetarian: "Vegetarian",
   fish: "Fish",
@@ -8,13 +8,13 @@ const categories = {
   drink: "Drink",
 };
 
-const lengths = {
+export const lengths = {
   under_30: "Under 30 min",
   under_60: "Under 60 min",
   over_60: "Over 60 min",
 };
 
-const difficulties = {
+export const difficulties = {
   easy: "Easy",
   medium: "Medium",
   hard: "Hard",

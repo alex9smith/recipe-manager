@@ -9,7 +9,7 @@
 }
 .search-bar svg {
   position: absolute;
-  top: 12px;
+  top: calc(50% - 8px);
   left: 12px;
   color: var(--muted);
 }
