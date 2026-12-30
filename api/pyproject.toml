@@ -5,7 +5,7 @@ description = "Recipe manager API and web server"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.1",
-    "fastapi>=0.170.3",
+    "fastapi>=0.170.6",
     "google-api-python-client>=2.204.1",
     "google-auth>=2.63.7",
     "psycopg[binary]>=3.3.11",
