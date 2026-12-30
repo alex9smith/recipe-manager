@@ -4,6 +4,7 @@ import {
   categoryLabel,
   lengthLabel,
 } from "../../services/labels";
+import CategoryIcon from "../CategoryIcon/CategoryIcon";
 
 function RecipeListItem({ recipe }) {
   function onDragStart(e) {
@@ -18,10 +19,9 @@ function RecipeListItem({ recipe }) {
       onDragStart={onDragStart}
     >
       <span
-        aria-hidden="true"
-        className={`recipe-initial ${categoryClass(recipe.category)}`}
+        className={`recipe-icon ${categoryClass(recipe.category)}`}
       >
-        {recipe.name.charAt(0).toUpperCase()}
+        <CategoryIcon category={recipe.category} />
       </span>
       <span className="recipe-item-text">
         <span className="recipe-item-name">{recipe.name}</span>
