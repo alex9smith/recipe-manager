@@ -1,0 +1,43 @@
+.plan {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+.plan-calendar {
+  flex: 1;
+  min-width: 0;
+}
+.plan-recipes {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 300px;
+  height: calc(100vh - 106px);
+}
+.plan-recipes h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.plan-recipes .recipe-browser {
+  flex: 1;
+}
+.plan-recipes .recipe-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -8px;
+  overflow-y: auto;
+}
+
+@media (max-width: 1099px) {
+  .plan-recipes {
+    display: none;
+  }
+}
+
+@media (max-width: 799px) {
+  .plan-calendar.panel {
+    padding: 16px 14px;
+  }
+}

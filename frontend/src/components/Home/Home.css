@@ -1,0 +1,10 @@
+.home-logout {
+  display: none;
+}
+
+@media (max-width: 799px) {
+  .home-logout {
+    display: inline-block;
+    padding: 12px 16px;
+  }
+}

@@ -1,28 +1,36 @@
 import { Link } from "react-router-dom";
-import { Box } from "@primer/react";
+import {
+  categoryClass,
+  categoryLabel,
+  lengthLabel,
+} from "../../services/labels";
 
-function onDragStart(e) {
-  e.dataTransfer.setData("text/id", e.target.id);
-}
+function RecipeListItem({ recipe }) {
+  function onDragStart(e) {
+    e.dataTransfer.setData("text/id", recipe.id);
+  }
 
-function RecipeListItem({ recipe, dark }) {
   return (
-    <Box
-      sx={{
-        borderRadius: 2,
-        p: 1,
-        backgroundColor: dark ? "canvas.inset" : "canvas.default",
-      }}
+    <Link
+      to={`/recipes/${recipe.id}`}
+      className="recipe-item"
+      draggable="true"
+      onDragStart={onDragStart}
     >
-      <Link
-        to={`/recipes/${recipe.id}`}
-        draggable="true"
-        onDragStart={onDragStart}
-        id={recipe.id}
+      <span
+        aria-hidden="true"
+        className={`recipe-initial ${categoryClass(recipe.category)}`}
       >
-        {recipe.name}
-      </Link>
-    </Box>
+        {recipe.name.charAt(0).toUpperCase()}
+      </span>
+      <span className="recipe-item-text">
+        <span className="recipe-item-name">{recipe.name}</span>
+        <span className="recipe-item-details">
+          {categoryLabel(recipe.category)},{" "}
+          {lengthLabel(recipe.length).toLowerCase()}
+        </span>
+      </span>
+    </Link>
   );
 }
 

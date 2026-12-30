@@ -1,0 +1,84 @@
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+}
+.topnav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.topnav-brand svg {
+  color: var(--accent);
+}
+.topnav nav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+.topnav-link {
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.topnav-link:hover {
+  color: var(--ink);
+}
+.topnav-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.logout {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.logout:hover {
+  color: var(--ink);
+}
+
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 799px) {
+  .topnav {
+    display: none;
+  }
+  .tabbar {
+    position: fixed;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 68px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .tabbar a.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+}

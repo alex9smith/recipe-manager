@@ -1,12 +1,18 @@
-import { Box } from "@primer/react";
 import RecipeListItem from "../RecipeListItem/RecipeListItem";
 
-function RecipeList({ recipes }) {
-  const items = recipes.map((recipe, index) => (
-    <RecipeListItem recipe={recipe} key={recipe.id} dark={index % 2 === 0} />
-  ));
+import "./RecipeList.css";
 
-  return <Box sx={{ mt: 2 }}>{items}</Box>;
+function RecipeList({ recipes }) {
+  return (
+    <div className="recipe-list">
+      {recipes.map((recipe) => (
+        <RecipeListItem recipe={recipe} key={recipe.id} />
+      ))}
+      {recipes.length === 0 && (
+        <p className="recipe-list-empty">No recipes found</p>
+      )}
+    </div>
+  );
 }
 
 export default RecipeList;

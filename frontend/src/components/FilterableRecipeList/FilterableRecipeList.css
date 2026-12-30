@@ -1,0 +1,37 @@
+.recipe-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.search-bar {
+  position: relative;
+}
+.search-bar svg {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  color: var(--muted);
+}
+.search-bar .input {
+  padding-left: 38px;
+}
+.recipe-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.recipe-filters .input {
+  min-height: 36px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 799px) {
+  .recipe-filters .input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

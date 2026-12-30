@@ -2,8 +2,8 @@ import { test, expect } from "./fixtures.js";
 
 for (const [path, text] of [
   ["/", "Meal planner"],
-  ["/plan", "Monday"],
-  ["/recipes", "All recipes"],
+  ["/plan", "This week"],
+  ["/recipes", "No recipes found"],
   ["/recipes/new", "Add a recipe"],
   ["/missing", "That page does not exist"],
 ]) {
@@ -24,4 +24,13 @@ for (const [path, text] of [
 test("logging out uses the Cloudflare Access page", async ({ open }) => {
   const page = await open("/");
   await expect(page.getByRole("link", { name: "Log out" })).toHaveAttribute("href", "/cdn-cgi/access/logout");
+});
+
+test("a phone has the menu and logging out", async ({ open }) => {
+  const page = await open("/", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await expect(page.getByRole("link", { name: "Log out" })).toBeVisible();
+  await page.getByRole("link", { name: "Plan" }).tap();
+  await expect(page).toHaveURL("/plan");
+  await page.getByRole("link", { name: "Add" }).tap();
+  await expect(page.getByText("Add a recipe")).toBeVisible();
 });

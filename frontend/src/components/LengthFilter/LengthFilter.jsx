@@ -1,20 +1,18 @@
-import { Select } from "@primer/react";
-
-function LengthFilter({ selectedLength, setSelectedLength, sx }) {
+function LengthFilter({ selectedLength, setSelectedLength }) {
   return (
-    <Select
+    <select
       id="length-filter"
       name="length-filter"
       value={selectedLength}
       onChange={(e) => setSelectedLength(e.target.value)}
-      block={true}
-      sx={sx}
+      className="input"
+      aria-label="Length"
     >
-      <Select.Option value="all">All lengths</Select.Option>
-      <Select.Option value="under_30">Under 30 minutes</Select.Option>
-      <Select.Option value="under_60">Under 60 minutes</Select.Option>
-      <Select.Option value="over_60">Over 60 minutes</Select.Option>
-    </Select>
+      <option value="all">Length</option>
+      <option value="under_30">Under 30 minutes</option>
+      <option value="under_60">Under 60 minutes</option>
+      <option value="over_60">Over 60 minutes</option>
+    </select>
   );
 }
 

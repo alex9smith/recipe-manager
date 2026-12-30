@@ -1,15 +1,18 @@
-import { TextInput } from "@primer/react";
-import { SearchIcon } from "@primer/octicons-react";
+import Icon from "../Icon/Icon";
 
-function SearchBar({ searchText, onSearchTextChange, sx }) {
+function SearchBar({ searchText, onSearchTextChange }) {
   return (
-    <TextInput
-      block={true}
-      leadingVisual={<SearchIcon />}
-      value={searchText}
-      onChange={(e) => onSearchTextChange(e.target.value)}
-      sx={sx}
-    />
+    <div className="search-bar">
+      <Icon name="search" size={16} />
+      <input
+        type="text"
+        className="input"
+        aria-label="Search recipes"
+        placeholder="Search recipes"
+        value={searchText}
+        onChange={(e) => onSearchTextChange(e.target.value)}
+      />
+    </div>
   );
 }
 

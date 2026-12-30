@@ -1,20 +1,18 @@
-import { Select } from "@primer/react";
-
-function DifficultyFilter({ selectedDifficulty, setSelectedDifficulty, sx }) {
+function DifficultyFilter({ selectedDifficulty, setSelectedDifficulty }) {
   return (
-    <Select
+    <select
       id="difficulty-filter"
       name="difficulty-filter"
       value={selectedDifficulty}
       onChange={(e) => setSelectedDifficulty(e.target.value)}
-      block={true}
-      sx={sx}
+      className="input"
+      aria-label="Difficulty"
     >
-      <Select.Option value="all">All difficulties</Select.Option>
-      <Select.Option value="easy">Easy</Select.Option>
-      <Select.Option value="medium">Medium</Select.Option>
-      <Select.Option value="hard">Hard</Select.Option>
-    </Select>
+      <option value="all">Difficulty</option>
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
   );
 }
 

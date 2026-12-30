@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Box, Button, FormControl, TextInput } from "@primer/react";
-import { SearchIcon } from "@primer/octicons-react";
 import {
   matchesSearch,
   recipeNameMatches,
   sortRecipes,
 } from "../../services/filter";
+
+import "./RecipePicker.css";
 
 const maxResults = 8;
 
@@ -29,34 +29,31 @@ function RecipePicker({ recipes, onPick }) {
   }
 
   return (
-    <Box sx={{ mb: 3 }}>
-      <FormControl>
-        <FormControl.Label>Choose a recipe</FormControl.Label>
-        <TextInput
-          block
-          leadingVisual={<SearchIcon />}
+    <div>
+      <label className="field">
+        Choose a recipe
+        <input
+          type="text"
+          className="input"
           placeholder="Name, ingredient or book"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
         />
-      </FormControl>
+      </label>
       {results.map((recipe) => (
-        <Button
+        <button
           key={recipe.id}
-          block
-          variant="invisible"
-          alignContent="start"
-          labelWrap
-          sx={{ textAlign: "left" }}
+          type="button"
+          className="recipe-result"
           onClick={() => pick(recipe)}
         >
           {recipe.name}
-        </Button>
+        </button>
       ))}
       {search && results.length === 0 && (
-        <Box sx={{ mt: 2 }}>No recipes found</Box>
+        <p className="recipe-no-results">No recipes found</p>
       )}
-    </Box>
+    </div>
   );
 }
 

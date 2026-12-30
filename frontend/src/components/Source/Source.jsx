@@ -1,4 +1,3 @@
-import { Box } from "@primer/react";
 import { Link } from "react-router-dom";
 
 function Source({ source }) {
@@ -19,7 +18,7 @@ function Source({ source }) {
       content = "No source found";
       break;
   }
-  return <Box>{content}</Box>;
+  return <div>{content}</div>;
 }
 
 export default Source;

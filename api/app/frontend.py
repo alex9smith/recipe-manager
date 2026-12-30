@@ -9,6 +9,8 @@ from fastapi import APIRouter, HTTPException, Request, Response, status
 
 from app.config import Settings
 
+mimetypes.add_type("font/woff2", ".woff2")
+
 
 @dataclass(frozen=True)
 class File:
