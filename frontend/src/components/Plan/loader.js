@@ -5,6 +5,7 @@ async function loader() {
   const planned = await apiClient.getPlan();
   return {
     recipes: recipes.recipes,
+    lastHad: recipes.last_had,
     planned: planned,
   };
 }

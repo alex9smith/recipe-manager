@@ -28,6 +28,17 @@ async def get_plan(session: AsyncSession) -> Plan:
     return {row.day: PlannedDay(recipe=row.recipe, notes=row.notes) for row in rows}
 
 
+async def get_last_had(session: AsyncSession) -> dict[str, date]:
+    """The last day before today that each recipe was planned for, by recipe ID."""
+    recipe_id = PlanDay.recipe["id"].astext
+    rows = await session.execute(
+        select(recipe_id, func.max(PlanDay.day))
+        .where(PlanDay.day < today(), recipe_id.is_not(None))
+        .group_by(recipe_id)
+    )
+    return {recipe_id: day for recipe_id, day in rows}
+
+
 async def change_days(session: AsyncSession, changes: PlanChanges, user: User) -> None:
     # One save at a time, so that two at once can't mix their days together.
     await session.execute(select(func.pg_advisory_xact_lock(PLAN_LOCK)))

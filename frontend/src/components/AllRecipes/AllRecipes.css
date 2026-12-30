@@ -25,7 +25,13 @@
 @media (min-width: 800px) {
   .all-recipes .recipe-browser {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 420px;
+    grid-template-columns: minmax(0, 1fr) 600px;
+  }
+  .all-recipes .recipe-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr);
+  }
+  .all-recipes .recipe-sort {
+    grid-column: auto;
   }
   .all-recipes .recipe-filters .input {
     min-height: 40px;

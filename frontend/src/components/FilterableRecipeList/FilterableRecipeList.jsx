@@ -11,16 +11,18 @@ import {
   difficultyAllOrMatches,
   lengthAllOrMatches,
   matchesSearch,
+  sortByLastHad,
   sortRecipes,
 } from "../../services/filter";
 
 import "./FilterableRecipeList.css";
 
-function FilterableRecipeList({ recipes }) {
+function FilterableRecipeList({ recipes, lastHad }) {
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
   const [selectedLength, setSelectedLength] = useState("all");
+  const [sortBy, setSortBy] = useState("name");
 
   function filterRecipes(accumulator, recipe) {
     // If the recipe matches the search term in any way
@@ -37,7 +39,9 @@ function FilterableRecipeList({ recipes }) {
   }
 
   const filteredRecipes = recipes.reduce(filterRecipes, []);
-  filteredRecipes.sort(sortRecipes);
+  filteredRecipes.sort(
+    sortBy === "name" ? sortRecipes : sortByLastHad(lastHad)
+  );
   return (
     <div className="recipe-browser">
       <SearchBar searchText={searchText} onSearchTextChange={setSearchText} />
@@ -54,8 +58,17 @@ function FilterableRecipeList({ recipes }) {
           selectedLength={selectedLength}
           setSelectedLength={setSelectedLength}
         />
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className="input recipe-sort"
+          aria-label="Sort"
+        >
+          <option value="name">Sort by name</option>
+          <option value="last-had">Longest since last had</option>
+        </select>
       </div>
-      <RecipeList recipes={filteredRecipes} />
+      <RecipeList recipes={filteredRecipes} lastHad={lastHad} />
     </div>
   );
 }

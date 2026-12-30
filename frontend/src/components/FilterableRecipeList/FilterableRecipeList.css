@@ -28,6 +28,9 @@
   font-weight: 600;
   text-overflow: ellipsis;
 }
+.recipe-sort {
+  grid-column: 1 / -1;
+}
 
 @media (max-width: 799px) {
   .recipe-filters .input {

@@ -1,3 +1,4 @@
+from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -67,6 +68,12 @@ class RecipeResponse(BaseModel):
     recipe: RecipeOut
 
 
+class RecipeDetailsResponse(RecipeResponse):
+    last_had: date | None
+
+
 class RecipeListResponse(BaseModel):
     count: int
     recipes: list[RecipeOut]
+    # By recipe ID. Leaves out recipes that haven't been planned before today.
+    last_had: dict[str, date]

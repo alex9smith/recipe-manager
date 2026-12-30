@@ -25,7 +25,10 @@ function Plan() {
         </div>
         <section aria-label="Recipes" className="panel plan-recipes">
           <h2>Recipes</h2>
-          <FilterableRecipeList recipes={data.recipes} />
+          <FilterableRecipeList
+            recipes={data.recipes}
+            lastHad={data.lastHad}
+          />
         </section>
       </main>
     </>
