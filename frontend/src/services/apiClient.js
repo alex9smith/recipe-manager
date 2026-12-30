@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from "../constants";
+import { setLoginExpired } from "./login";
 
 const RECONNECT_AFTER = 5000;
 
@@ -8,64 +9,58 @@ class ApiClient {
     this.prefix = "/api/v1";
   }
 
-  async #getUrl(route) {
-    const response = await fetch(this.baseUrl + this.prefix + route);
+  async #request(route, options = {}) {
+    const response = await fetch(this.baseUrl + this.prefix + route, {
+      ...options,
+      headers: {
+        Accept: "application/json",
+        // Makes Cloudflare Access answer 401 when the login has expired, instead of redirecting to another site.
+        "X-Requested-With": "XMLHttpRequest",
+        ...(options.body && { "Content-Type": "application/json" }),
+      },
+    });
+    setLoginExpired(response.status === 401);
     if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`);
+      const error = new Error(`Response status: ${response.status}`);
+      error.status = response.status;
+      throw error;
     }
-
     return await response.json();
   }
 
   async getAllRecipes() {
-    const recipes = await this.#getUrl("/recipes");
-    return recipes;
+    return await this.#request("/recipes");
   }
 
   async getRecipe(id) {
-    return await this.#getUrl(`/recipes/${id}`);
+    return await this.#request(`/recipes/${id}`);
   }
 
   async saveRecipe(recipe) {
-    const response = await fetch(this.baseUrl + this.prefix + "/recipes", {
+    return await this.#request("/recipes", {
       method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify(recipe),
     });
+  }
 
-    if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`);
-    }
-    const savedRecipe = await response.json();
-    return savedRecipe;
+  async deleteRecipe(id) {
+    await this.#request(`/recipes/${id}`, { method: "DELETE" });
   }
 
   async getPlan() {
-    const plan = await this.#getUrl("/plan");
-    return plan.plan;
+    return (await this.#request("/plan")).plan;
   }
 
   // Takes only the days that changed. A day set to null is cleared.
   async savePlanDays(days) {
     const body = JSON.stringify(days);
-    const response = await fetch(this.baseUrl + this.prefix + "/plan", {
+    const response = await this.#request("/plan", {
       method: "PATCH",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
       body,
       // Lets the save finish after the page closes. Browsers refuse it for more than 64 KB.
       keepalive: new Blob([body]).size < 60_000,
     });
-
-    if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`);
-    }
-    return (await response.json()).plan;
+    return response.plan;
   }
 
   // Calls onPlan with the whole plan now and after every change. Returns a function that stops it.
@@ -78,9 +73,13 @@ class ApiClient {
     let socket;
     let retry;
 
+    // A websocket that is refused doesn't say why, so this finds out whether the login has expired.
+    const checkLogin = () => this.getPlan().catch(() => {});
+
     function disconnect() {
       clearTimeout(retry);
       if (socket) {
+        socket.onopen = null;
         socket.onmessage = null;
         socket.onclose = null;
         socket.close();
@@ -89,9 +88,17 @@ class ApiClient {
 
     function connect() {
       disconnect();
+      let hasOpened = false;
       socket = new WebSocket(url);
+      socket.onopen = () => {
+        hasOpened = true;
+        setLoginExpired(false);
+      };
       socket.onmessage = (event) => onPlan(JSON.parse(event.data).plan);
       socket.onclose = () => {
+        if (!hasOpened) {
+          checkLogin();
+        }
         retry = setTimeout(connect, RECONNECT_AFTER);
       };
     }
@@ -110,24 +117,6 @@ class ApiClient {
       disconnect();
     };
   }
-
-  async deleteRecipe(id) {
-    const response = await fetch(
-      this.baseUrl + this.prefix + `/recipes/${id}`,
-      {
-        method: "DELETE",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Error deleting recipe - status: ${response.status}`);
-    }
-  }
-
 }
 
 export const apiClient = new ApiClient(getApiBaseUrl());

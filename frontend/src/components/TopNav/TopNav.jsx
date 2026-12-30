@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from "react-router";
 import Icon from "../Icon/Icon";
+import LoginNotice from "../LoginNotice/LoginNotice";
 
 import "./TopNav.css";
 
@@ -10,14 +11,12 @@ const pages = [
 ];
 const addPage = "/recipes/new";
 
-// Loads the whole page, so that Cloudflare Access can ask for a new login if the last one has expired.
 function PageLink({ to, className = "", children }) {
   const { pathname } = useLocation();
   return (
     <NavLink
       to={to}
       end={to === "/"}
-      reloadDocument
       className={({ isActive }) =>
         isActive && (to === addPage || pathname !== addPage)
           ? `${className} active`
@@ -52,6 +51,7 @@ function TopNav() {
           Log out
         </a>
       </header>
+      <LoginNotice />
       <nav aria-label="Main" className="tabbar">
         {[...pages, { to: addPage, label: "Add", icon: "add" }].map(
           ({ to, label, icon }) => (

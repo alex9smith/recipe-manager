@@ -13,6 +13,7 @@ import Plan from "./components/Plan/Plan";
 import planLoader from "./components/Plan/loader";
 import NotFound from "./components/NotFound/NotFound";
 import AddRecipe from "./components/AddRecipe/AddRecipe";
+import LoadError from "./components/LoadError/LoadError";
 import TopNav from "./components/TopNav/TopNav";
 import AllRecipes from "./components/AllRecipes/AllRecipes";
 import allRecipesLoader from "./components/AllRecipes/loader";
@@ -20,6 +21,7 @@ import allRecipesLoader from "./components/AllRecipes/loader";
 const router = createBrowserRouter([
   {
     HydrateFallback: TopNav,
+    ErrorBoundary: LoadError,
     children: [
       {
         path: "/",
