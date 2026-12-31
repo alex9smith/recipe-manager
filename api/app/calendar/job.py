@@ -4,10 +4,13 @@ import asyncio
 import logging
 import sys
 import time
+from functools import partial
 
-from app.calendar.service import CalendarService, build_events
+from google.oauth2.service_account import Credentials
+
+from app.calendar.service import CalendarService, build_events, read_credentials
 from app.clock import today
-from app.config import Settings, get_settings
+from app.config import get_settings
 from app.db import build_engine, build_sessionmaker
 from app.logging import configure_logging
 from app.plan.schemas import Plan
@@ -31,13 +34,12 @@ async def load_plan(database_url: str) -> Plan:
         await engine.dispose()
 
 
-def update_calendar(settings: Settings) -> None:
-    plan = asyncio.run(load_plan(settings.database_url))
+def update_calendar(database_url: str, credentials: Credentials, calendar_id: str) -> None:
+    plan = asyncio.run(load_plan(database_url))
     if not plan:
         logger.info("There is no plan, so the calendar was left alone")
         return
-    events = build_events(settings.google_credentials_b64)
-    CalendarService(events, settings.google_calendar_id).update(plan, first_day=today())
+    CalendarService(build_events(credentials), calendar_id).update(plan, first_day=today())
 
 
 def describe(error: Exception) -> str:
@@ -48,14 +50,17 @@ def run() -> None:
     settings = get_settings()
     if not settings.google_credentials_b64 or not settings.google_calendar_id:
         raise ValueError("Set GOOGLE_CREDENTIALS_B64 and GOOGLE_CALENDAR_ID")
+    # Before the first try, because trying again can't fix a wrong key.
+    credentials = read_credentials(settings.google_credentials_b64)
+    update = partial(update_calendar, settings.database_url, credentials, settings.google_calendar_id)
 
     for seconds in SECONDS_BETWEEN_TRIES:
         try:
-            return update_calendar(settings)
+            return update()
         except Exception as error:
             logger.warning("Trying again in %d seconds, after %s", seconds, describe(error))
             time.sleep(seconds)
-    update_calendar(settings)
+    update()
 
 
 def main() -> int:

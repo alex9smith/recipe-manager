@@ -1,9 +1,10 @@
+from base64 import b64encode
 from datetime import date
 
 import pytest
 
 from app.calendar import job
-from app.calendar.service import CalendarService, summarise
+from app.calendar.service import CalendarService, read_credentials, summarise
 from app.plan.schemas import PlannedDay
 from tests.conftest import make_settings
 
@@ -75,12 +76,13 @@ def failing_update(monkeypatch):
     waits = []
     settings = make_settings(google_credentials_b64="key", google_calendar_id="calendar")
     monkeypatch.setattr(job, "get_settings", lambda: settings)
+    monkeypatch.setattr(job, "read_credentials", lambda key: key)
     monkeypatch.setattr(job.time, "sleep", waits.append)
 
     def fail(times):
         errors = [ConnectionError(f"No connection {i + 1}") for i in range(times)]
 
-        def update(settings):
+        def update(*args):
             if errors:
                 raise errors.pop(0)
 
@@ -108,6 +110,27 @@ def test_missing_settings_arent_tried_again(failing_update, monkeypatch):
     with pytest.raises(ValueError, match="GOOGLE_CALENDAR_ID"):
         job.run()
     assert waits == []
+
+
+def test_a_wrong_key_isnt_tried_again(failing_update, monkeypatch):
+    waits = failing_update(times=0)
+    monkeypatch.setattr(job, "read_credentials", read_credentials)
+    with pytest.raises(ValueError, match="GOOGLE_CREDENTIALS_B64"):
+        job.run()
+    assert waits == []
+
+
+# "e30=" is "{}" in base64. Google's library refuses it for its missing fields, so it was decoded.
+@pytest.mark.parametrize("key", ["e30=", "e30=\n", " e30="])
+def test_spaces_around_the_key_are_ignored(key):
+    with pytest.raises(ValueError, match="missing fields"):
+        read_credentials(key)
+
+
+@pytest.mark.parametrize("key", ["e30=e30=", "e30=abcdefgh", "e30=%", "[[NAME]]", b64encode(b"not JSON").decode()])
+def test_a_key_that_cant_be_read_is_named_in_the_error(key):
+    with pytest.raises(ValueError, match="GOOGLE_CREDENTIALS_B64 isn't a key file"):
+        read_credentials(key)
 
 
 def test_job_exits_with_an_error_when_it_fails(monkeypatch, caplog):
