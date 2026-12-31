@@ -64,7 +64,7 @@ jobs:
       - if: failure()
         run: docker compose logs
 
-  # Komodo checks for a new image every 5 minutes, and deploys it.
+  # The server checks for a new image every 5 minutes, and deploys it.
   image:
     if: github.ref == 'refs/heads/main'
     needs: [test, browser]

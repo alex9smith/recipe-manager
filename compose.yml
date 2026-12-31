@@ -1,4 +1,4 @@
-# Production. Komodo deploys this from main, and sets the variables (see docs/ADDING-AN-APP.md in the homelab repo).
+# Production. The server deploys this from main, and sets the variables (see docs/ADDING-AN-APP.md in the homelab repo).
 # For local development, add compose.dev.yml (see README.md).
 x-app: &app
   image: ghcr.io/alex9smith/recipe-manager:${IMAGE_TAG:-main}

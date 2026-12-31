@@ -17,11 +17,20 @@ MAX_NOTES_LENGTH = 30
 RETRIES = 3
 
 
-def build_events(credentials_b64: str) -> Any:
-    """Google's client for the events in a calendar, from a service account's key file encoded as base64."""
-    credentials = service_account.Credentials.from_service_account_info(
-        loads(b64decode(credentials_b64)), scopes=SCOPES
-    )
+def read_credentials(credentials_b64: str) -> service_account.Credentials:
+    """Reads a service account's key file, encoded as base64."""
+    try:
+        # Without validate, extra characters after the key are decoded too, which gives a confusing error.
+        key = loads(b64decode(credentials_b64.strip(), validate=True))
+    except ValueError as error:
+        raise ValueError(
+            f"GOOGLE_CREDENTIALS_B64 isn't a key file in base64, or has extra characters: {error}"
+        ) from error
+    return service_account.Credentials.from_service_account_info(key, scopes=SCOPES)
+
+
+def build_events(credentials: service_account.Credentials) -> Any:
+    """Google's client for the events in a calendar."""
     return build("calendar", "v3", credentials=credentials, cache_discovery=False).events()
 
 
