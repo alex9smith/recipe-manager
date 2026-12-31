@@ -85,6 +85,8 @@ The calendar is updated by a separate scheduled run:
 docker compose run --rm calendar-sync
 ```
 
+It tries 3 times. If it still fails, the last line of its output starts with the reason.
+
 ### Rolling back
 
 Set `IMAGE_TAG` to an earlier `sha-` tag. If a migration was added since then, undo it first, using the newer image. An older image can't start on a database with a migration it doesn't know.

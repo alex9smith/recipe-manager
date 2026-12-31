@@ -7,7 +7,7 @@ import time
 
 from app.calendar.service import CalendarService, build_events
 from app.clock import today
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.db import build_engine, build_sessionmaker
 from app.logging import configure_logging
 from app.plan.schemas import Plan
@@ -17,6 +17,9 @@ logger = logging.getLogger("app.calendar.job")
 
 # The server's log collector can miss a container that exits within about 5 seconds.
 SECONDS_BEFORE_EXIT = 10
+
+# Google's client doesn't retry a failed connection when it logs in, so the whole update is tried again.
+SECONDS_BETWEEN_TRIES = (15, 45)
 
 
 async def load_plan(database_url: str) -> Plan:
@@ -28,11 +31,7 @@ async def load_plan(database_url: str) -> Plan:
         await engine.dispose()
 
 
-def run() -> None:
-    settings = get_settings()
-    if not settings.google_credentials_b64 or not settings.google_calendar_id:
-        raise ValueError("Set GOOGLE_CREDENTIALS_B64 and GOOGLE_CALENDAR_ID")
-
+def update_calendar(settings: Settings) -> None:
     plan = asyncio.run(load_plan(settings.database_url))
     if not plan:
         logger.info("There is no plan, so the calendar was left alone")
@@ -41,12 +40,31 @@ def run() -> None:
     CalendarService(events, settings.google_calendar_id).update(plan, first_day=today())
 
 
+def describe(error: Exception) -> str:
+    return f"{type(error).__name__}: {error}"
+
+
+def run() -> None:
+    settings = get_settings()
+    if not settings.google_credentials_b64 or not settings.google_calendar_id:
+        raise ValueError("Set GOOGLE_CREDENTIALS_B64 and GOOGLE_CALENDAR_ID")
+
+    for seconds in SECONDS_BETWEEN_TRIES:
+        try:
+            return update_calendar(settings)
+        except Exception as error:
+            logger.warning("Trying again in %d seconds, after %s", seconds, describe(error))
+            time.sleep(seconds)
+    update_calendar(settings)
+
+
 def main() -> int:
     configure_logging()
     try:
         run()
-    except Exception:
-        logger.exception("The calendar update failed")
+    except Exception as error:
+        # The cause is in the message too, because the traceback is hard to read as JSON.
+        logger.exception("The calendar update failed: %s", describe(error))
         return 1
     finally:
         time.sleep(SECONDS_BEFORE_EXIT)

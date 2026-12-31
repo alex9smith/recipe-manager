@@ -5,6 +5,7 @@ import pytest
 from app.calendar import job
 from app.calendar.service import CalendarService, summarise
 from app.plan.schemas import PlannedDay
+from tests.conftest import make_settings
 
 FIRST_DAY = date(2026, 12, 29)
 
@@ -68,7 +69,48 @@ def test_long_recipe_names_arent_cut():
     assert summarise(PlannedDay(recipe={"name": "x" * 40})) == "x" * 40
 
 
-def test_job_exits_with_an_error_when_it_fails(monkeypatch):
+@pytest.fixture
+def failing_update(monkeypatch):
+    """Makes the update fail a number of times before it works, and returns the seconds waited between tries."""
+    waits = []
+    settings = make_settings(google_credentials_b64="key", google_calendar_id="calendar")
+    monkeypatch.setattr(job, "get_settings", lambda: settings)
+    monkeypatch.setattr(job.time, "sleep", waits.append)
+
+    def fail(times):
+        errors = [ConnectionError(f"No connection {i + 1}") for i in range(times)]
+
+        def update(settings):
+            if errors:
+                raise errors.pop(0)
+
+        monkeypatch.setattr(job, "update_calendar", update)
+        return waits
+
+    return fail
+
+
+def test_a_failed_update_is_tried_again(failing_update):
+    waits = failing_update(times=2)
+    job.run()
+    assert waits == [15, 45]
+
+
+def test_gives_up_after_the_last_try(failing_update):
+    failing_update(times=3)
+    with pytest.raises(ConnectionError, match="No connection 3"):
+        job.run()
+
+
+def test_missing_settings_arent_tried_again(failing_update, monkeypatch):
+    waits = failing_update(times=0)
+    monkeypatch.setattr(job, "get_settings", make_settings)
+    with pytest.raises(ValueError, match="GOOGLE_CALENDAR_ID"):
+        job.run()
+    assert waits == []
+
+
+def test_job_exits_with_an_error_when_it_fails(monkeypatch, caplog):
     def fail():
         raise RuntimeError("Google is down")
 
@@ -76,5 +118,6 @@ def test_job_exits_with_an_error_when_it_fails(monkeypatch):
     monkeypatch.setattr(job, "configure_logging", lambda: None)
     monkeypatch.setattr(job, "run", fail)
     assert job.main() == 1
+    assert "The calendar update failed: RuntimeError: Google is down" in caplog.messages
     monkeypatch.setattr(job, "run", lambda: None)
     assert job.main() == 0
