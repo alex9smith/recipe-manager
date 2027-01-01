@@ -9,6 +9,7 @@
 5. Can view calendar of recipes
 6. Recipes include a name, ingredient list, source (book or website) and tags for filtering
 7. One list of recipes per deployed application, not per user
+8. Can go on a phone's home screen and open like an app
 
 ### Future features
 

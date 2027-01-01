@@ -51,6 +51,8 @@
 
 body {
   margin: 0;
+  /* Keeps clear of a phone's camera when it's on its side. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background: var(--page);
   color: var(--ink);
   font-family: var(--font);
