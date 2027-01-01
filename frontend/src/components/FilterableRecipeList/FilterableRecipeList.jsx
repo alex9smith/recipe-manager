@@ -14,10 +14,12 @@ import {
   sortByLastHad,
   sortRecipes,
 } from "../../services/filter";
+import { useRefreshOnReturn } from "../../services/refresh";
 
 import "./FilterableRecipeList.css";
 
 function FilterableRecipeList({ recipes, lastHad }) {
+  useRefreshOnReturn();
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");

@@ -8,6 +8,7 @@ import {
 } from "../../services/labels";
 import { formatDate, timeSince, toIsoDate } from "../../services/date";
 import { useEditablePlan } from "../../services/plan";
+import { useRefreshOnReturn } from "../../services/refresh";
 import AddToPlan from "../AddToPlan/AddToPlan";
 import FullWidthPage from "../FullWidthPage/FullWidthPage";
 import Dialog from "../Dialog/Dialog";
@@ -30,6 +31,8 @@ function RecipeDetails() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteHasFailed, setDeleteHasFailed] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
+  // A refresh that fails replaces the page, which would lose what was typed.
+  useRefreshOnReturn({ isPaused: isEditing });
 
   async function deleteRecipe() {
     setIsDeleting(true);

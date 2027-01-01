@@ -7,6 +7,10 @@ It's designed to run on a home server behind [Cloudflare Access](https://develop
 
 `docs/adr` explains why it's built this way.
 
+## On a phone
+
+The site can go on a phone's home screen, and then opens like an app. On an iPhone, open it in Safari and choose **Share**, then **Add to Home Screen**. On Android, open it in Chrome and choose **Add to Home screen** from the menu. An iPhone asks for a login again the first time. The app needs a connection, and keeps no recipes on the phone.
+
 ## Development
 
 You need Docker, [uv](https://docs.astral.sh/uv/) and the Node version in `.nvmrc`.
